@@ -1,0 +1,346 @@
+---
+import { Image } from 'astro:assets';
+import '@fontsource/great-vibes';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/dm-sans';
+import '../styles/global.css';
+import site from '../../content/site.json';
+import logo from '../assets/logo.png';
+import { loadPhotos } from '../lib/photos.js';
+
+const { photos, categories } = await loadPhotos();
+
+const insta = `https://www.instagram.com/${site.instagram}/`;
+const dm = `https://ig.me/m/${site.instagram}`;
+
+const heroPhotos = site.hero.photos.map((k) => photos.find((p) => p.key === k)).filter(Boolean);
+for (const p of photos) {
+  if (heroPhotos.length >= 3) break;
+  if (!heroPhotos.includes(p)) heroPhotos.push(p);
+}
+
+const ticker = [...site.ticker, ...site.ticker, ...site.ticker, ...site.ticker];
+const title = `${site.brand} | ${site.tagline}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="theme-color" content="#fff6f8" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <!-- Reusable icons -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="blossom" viewBox="0 0 100 100">
+        <g fill="currentColor">
+          <ellipse cx="50" cy="24" rx="15" ry="22"></ellipse>
+          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(72 50 50)"></ellipse>
+          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(144 50 50)"></ellipse>
+          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(216 50 50)"></ellipse>
+          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(288 50 50)"></ellipse>
+        </g>
+        <circle cx="50" cy="50" r="8" style="fill:var(--bloom-c, #e3b765)"></circle>
+      </symbol>
+      <symbol id="cluster" viewBox="0 0 300 300">
+        <use href="#blossom" x="-30" y="-30" width="150" height="150" style="color:#f7bccb;--bloom-c:#d9607f" opacity=".85" transform="rotate(12 45 45)"></use>
+        <use href="#blossom" x="95" y="-20" width="100" height="100" style="color:#fbd0da;--bloom-c:#e58aa2" opacity=".9" transform="rotate(-20 145 30)"></use>
+        <use href="#blossom" x="-15" y="105" width="95" height="95" style="color:#f9c6d3;--bloom-c:#e58aa2" opacity=".8" transform="rotate(40 32 152)"></use>
+        <use href="#blossom" x="80" y="80" width="70" height="70" style="color:#f3a9bc;--bloom-c:#c94d6e" opacity=".8"></use>
+        <use href="#blossom" x="185" y="35" width="52" height="52" style="color:#fbd6df;--bloom-c:#e58aa2" opacity=".85" transform="rotate(25 211 61)"></use>
+        <use href="#blossom" x="40" y="200" width="46" height="46" style="color:#fbd6df;--bloom-c:#e58aa2" opacity=".8"></use>
+        <use href="#blossom" x="150" y="130" width="32" height="32" style="color:#f7bccb;--bloom-c:#d9607f" opacity=".7"></use>
+        <use href="#blossom" x="240" y="105" width="24" height="24" style="color:#f9c6d3;--bloom-c:#d9607f" opacity=".7"></use>
+        <use href="#blossom" x="112" y="215" width="22" height="22" style="color:#f3a9bc;--bloom-c:#c94d6e" opacity=".6"></use>
+        <g fill="#f3a9bc" opacity=".6">
+          <circle cx="205" cy="150" r="3"></circle><circle cx="262" cy="60" r="2.500"></circle>
+          <circle cx="165" cy="200" r="2.500"></circle><circle cx="80" cy="268" r="3"></circle><circle cx="25" cy="262" r="2"></circle>
+        </g>
+      </symbol>
+      <symbol id="sparkle" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"></path>
+      </symbol>
+      <symbol id="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+        <circle cx="12" cy="12" r="4"></circle>
+        <circle cx="17.500" cy="6.500" r="0.600" fill="currentColor"></circle>
+      </symbol>
+    </svg>
+
+    <p class="announce">{site.announcement}</p>
+
+    <header class="header" id="top">
+      <div class="wrap">
+        <nav class="nav" aria-label="Main">
+          <a href="#collection">Collection</a>
+          <a href="#about">The artist</a>
+          <a href="#order">Order</a>
+        </nav>
+        <a class="wordmark" href="#top">{site.brand}</a>
+        <a class="btn btn-solid btn-sm" href={dm} target="_blank" rel="noopener">
+          <svg><use href="#ig"></use></svg>DM to order
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <svg class="cluster tl" aria-hidden="true"><use href="#cluster"></use></svg>
+        <svg class="cluster br" aria-hidden="true"><use href="#cluster"></use></svg>
+        <div class="wrap">
+          <p class="eyebrow">{site.hero.eyebrow}</p>
+          <h1>{site.brand}</h1>
+          <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+          <p class="hero-tag">{site.hero.titleStart} {site.hero.titleScript}</p>
+          <p class="hero-text">{site.hero.text}</p>
+          <div class="hero-actions">
+            <a class="btn btn-solid" href="#collection">Explore the collection</a>
+            <a class="btn btn-ghost" href={insta} target="_blank" rel="noopener">
+              <svg><use href="#ig"></use></svg>@{site.instagram}
+            </a>
+          </div>
+
+          <div class="arches" aria-hidden="true">
+            {
+              heroPhotos.map((p) => (
+                <div class="arch">
+                  <Image src={p.image} alt="" width={720} loading="eager" />
+                </div>
+              ))
+            }
+            <div class="seal">
+              <svg class="ring" viewBox="0 0 100 100">
+                <defs><path id="seal-path" d="M50 50 m-37 0 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0"></path></defs>
+                <text><textPath href="#seal-path" textLength="228">{site.seal}</textPath></text>
+              </svg>
+              <svg class="bud"><use href="#blossom"></use></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          {ticker.map((t) => <span>{t}<svg><use href="#sparkle"></use></svg></span>)}
+        </div>
+      </div>
+
+      <section id="collection">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">The collection</p>
+            <h2>Made by hand, <em>one stem at a time</em></h2>
+            <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+            <p>Tap any piece to see it up close. Love one? Send it over on Instagram and it can be made in your colours.</p>
+          </div>
+
+          <div class="chips" role="group" aria-label="Filter by category">
+            <button class="chip" data-filter="all" data-blurb="" aria-pressed="true">All</button>
+            {
+              categories.map((c) => (
+                <button class="chip" data-filter={c.folder} data-blurb={c.blurb} aria-pressed="false">
+                  {c.title}
+                </button>
+              ))
+            }
+          </div>
+          <p class="blurb" id="blurb" aria-live="polite"></p>
+
+          <div class="grid" id="grid">
+            {
+              photos.map((p) => (
+                <button class="tile" data-cat={p.folder} data-full={p.full} data-title={p.title} data-category={p.category}>
+                  <span class="tile-img">
+                    <Image
+                      src={p.image}
+                      alt={`${p.title}, handmade pipe-cleaner piece from ${p.category}`}
+                      widths={[320, 640, 960]}
+                      sizes="(min-width: 1000px) 280px, (min-width: 540px) 33vw, 50vw"
+                      loading="lazy"
+                    />
+                  </span>
+                  <span class="tile-cap">
+                    <small>{p.category}</small>
+                    {p.title}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="promise" aria-label="Why Zinelogue">
+        <div class="wrap perks">
+          {
+            site.perks.map((k) => (
+              <div class="perk reveal">
+                <svg><use href="#blossom" /></svg>
+                <h3>{k.title}</h3>
+                <p>{k.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <div class="wrap">
+          <div class="about-logo reveal">
+            <Image src={logo} alt={`${site.brand} logo`} width={480} />
+          </div>
+          <div class="reveal">
+            <p class="eyebrow">The artist</p>
+            <h2>{site.about.title}</h2>
+            {site.about.paragraphs.map((t) => <p>{t}</p>)}
+            <p class="sign">{site.brand}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="order">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Ordering</p>
+            <h2>{site.order.title}</h2>
+            <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+          </div>
+          <ol class="steps">
+            {
+              site.order.steps.map((s) => (
+                <li class="reveal">
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="wrap">
+          <div class="closing-card reveal">
+            <span class="bloom" style="width:11rem;height:11rem;left:-2.5rem;top:-2.5rem"><svg width="100%" height="100%"><use href="#blossom"></use></svg></span>
+            <span class="bloom" style="width:14rem;height:14rem;right:-3.5rem;bottom:-4.5rem"><svg width="100%" height="100%"><use href="#blossom"></use></svg></span>
+            <p class="eyebrow">Made to order</p>
+            <h2>{site.closing}</h2>
+            <p>Tell us the occasion and the colours. We will take it from there.</p>
+            <a class="btn" href={dm} target="_blank" rel="noopener">
+              <svg><use href="#ig"></use></svg>Message on Instagram
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <a class="wordmark" href="#top">{site.brand}</a>
+        <p class="eyebrow">{site.tagline}</p>
+        <nav aria-label="Footer">
+          <a href="#collection">Collection</a>
+          <a href="#about">The artist</a>
+          <a href="#order">Order</a>
+          <a href={insta} target="_blank" rel="noopener">Instagram</a>
+        </nav>
+        <p>© {new Date().getFullYear()} {site.brand}. Every piece handmade with love.</p>
+      </div>
+    </footer>
+
+    <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+      <div class="lb-card">
+        <img id="lb-img" alt="" />
+        <div class="lb-bar">
+          <div>
+            <small id="lb-cat"></small>
+            <h3 id="lb-title"></h3>
+          </div>
+          <a class="btn btn-solid btn-sm" href={dm} target="_blank" rel="noopener">
+            <svg><use href="#ig"></use></svg>Ask about this piece
+          </a>
+        </div>
+      </div>
+      <button class="lb-btn lb-prev" aria-label="Previous photo">‹</button>
+      <button class="lb-btn lb-next" aria-label="Next photo">›</button>
+      <button class="lb-btn lb-close" aria-label="Close">×</button>
+    </dialog>
+
+    <script>
+      const header = document.querySelector('.header');
+      const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Fade sections in as they enter the screen
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.12 },
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Category filter
+      const tiles = [...document.querySelectorAll('.tile')];
+      const chips = [...document.querySelectorAll('.chip')];
+      const blurb = document.getElementById('blurb');
+      chips.forEach((chip) =>
+        chip.addEventListener('click', () => {
+          chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+          const f = chip.dataset.filter;
+          tiles.forEach((t) => (t.hidden = f !== 'all' && t.dataset.cat !== f));
+          blurb.textContent = chip.dataset.blurb;
+        }),
+      );
+
+      // Lightbox
+      const box = document.getElementById('lightbox');
+      const img = document.getElementById('lb-img');
+      const lbTitle = document.getElementById('lb-title');
+      const lbCat = document.getElementById('lb-cat');
+      let current = 0;
+      const visible = () => tiles.filter((t) => !t.hidden);
+      const show = (i) => {
+        const list = visible();
+        current = (i + list.length) % list.length;
+        const t = list[current];
+        img.src = t.dataset.full;
+        img.alt = t.dataset.title;
+        lbTitle.textContent = t.dataset.title;
+        lbCat.textContent = t.dataset.category;
+      };
+      tiles.forEach((t) =>
+        t.addEventListener('click', () => {
+          show(visible().indexOf(t));
+          box.showModal();
+        }),
+      );
+      box.querySelector('.lb-prev').addEventListener('click', () => show(current - 1));
+      box.querySelector('.lb-next').addEventListener('click', () => show(current + 1));
+      box.querySelector('.lb-close').addEventListener('click', () => box.close());
+      box.addEventListener('click', (e) => e.target === box && box.close());
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "brand": "Zinelogue",
+  "instagram": "zinelogue",
+  "tagline": "Handmade happiness",
+  "announcement": "Every piece handmade to order",
+  "seal": "Handmade with love ✦ Made to order ✦",
+  "description": "Handmade pipe-cleaner bouquets, keychains, festive diyas and torans. Forever flowers, made to order.",
+  "hero": {
+    "eyebrow": "Handmade pipe-cleaner florals",
+    "titleStart": "Flowers that never stop",
+    "titleScript": "smiling",
+    "text": "Bouquets, keychains and festive décor, twisted petal by petal from soft chenille stems. No watering, no wilting. Just a gift that stays.",
+    "photos": [
+      "bouquets/01-colourful-bliss",
+      "diyas/01-lavender-tealight-pair",
+      "keychains/01-daisy-keychains"
+    ]
+  },
+  "ticker": [
+    "Forever flowers",
+    "Made to order",
+    "Your colours, your way",
+    "Gift-wrapped by hand",
+    "No watering needed"
+  ],
+  "categories": [
+    {
+      "folder": "bouquets",
+      "title": "Bouquets",
+      "blurb": "Lilies, sunflowers, tulips and hibiscus, wrapped and ribboned, ready to gift."
+    },
+    {
+      "folder": "keychains",
+      "title": "Keychains",
+      "blurb": "Daisies, cherries and initials to hang on your keys or bag."
+    },
+    {
+      "folder": "diyas",
+      "title": "Diyas",
+      "blurb": "Lotus tealight holders for Diwali and every festive evening."
+    },
+    {
+      "folder": "torans",
+      "title": "Torans & garlands",
+      "blurb": "Shubh Labh hangings, haars and aasans for pooja and the front door."
+    },
+    {
+      "folder": "festive",
+      "title": "Festive & custom",
+      "blurb": "Christmas trees, name signs and anything you can dream up."
+    }
+  ],
+  "about": {
+    "title": "Born to be an artist",
+    "paragraphs": [
+      "Hi, I'm Zinal. Zinelogue started as a hobby I picked up for fun, and somewhere between the first lily and the hundredth sunflower it became my whole world.",
+      "Every piece is made by hand, one stem at a time, in the colours you ask for. Nothing here comes off a shelf, so no two bouquets are ever quite the same."
+    ]
+  },
+  "perks": [
+    {
+      "title": "Never wilts",
+      "text": "Soft, fluffy and just as bright next year as it is today."
+    },
+    {
+      "title": "Made for you",
+      "text": "Pick the flowers, the colours and the wrapping. Initials and names too."
+    },
+    {
+      "title": "Ready to gift",
+      "text": "Every order is wrapped, ribboned and packed with care."
+    }
+  ],
+  "order": {
+    "title": "How to order",
+    "steps": [
+      {
+        "title": "Pick a piece",
+        "text": "Find something you love in the collection, or bring your own idea."
+      },
+      {
+        "title": "DM on Instagram",
+        "text": "Send a screenshot with your colours, occasion and the date you need it by."
+      },
+      {
+        "title": "Made and delivered",
+        "text": "Your order is handmade, packed and sent your way. Pricing and delivery details are shared in DM."
+      }
+    ]
+  },
+  "closing": "Your initial deserves to be this cute"
+}
