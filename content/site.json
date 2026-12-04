@@ -9,7 +9,7 @@
     "eyebrow": "Handmade pipe-cleaner florals",
     "titleStart": "Flowers that never stop",
     "titleScript": "smiling",
-    "text": "Bouquets, keychains and festive décor, twisted petal by petal from soft chenille stems. No watering, no wilting. Just a gift that stays.",
+    "text": "Bouquets, keychains and festive décor, twisted petal by petal from soft chenille stems. They never need water and they never wilt.",
     "photos": [
       "bouquets/01-colourful-bliss",
       "diyas/01-lavender-tealight-pair",
@@ -19,7 +19,7 @@
   "ticker": [
     "Forever flowers",
     "Made to order",
-    "Your colours, your way",
+    "Made in your colours",
     "Gift-wrapped by hand",
     "No watering needed"
   ],
@@ -47,28 +47,28 @@
     {
       "folder": "festive",
       "title": "Festive & custom",
-      "blurb": "Christmas trees, name signs and anything you can dream up."
+      "blurb": "Christmas trees, name signs and custom requests."
     }
   ],
   "about": {
     "title": "Born to be an artist",
     "paragraphs": [
-      "Hi, I'm Zinal. Zinelogue started as a hobby I picked up for fun, and somewhere between the first lily and the hundredth sunflower it became my whole world.",
-      "Every piece is made by hand, one stem at a time, in the colours you ask for. Nothing here comes off a shelf, so no two bouquets are ever quite the same."
+      "Hi, I'm Zinal. Zinelogue started as a hobby I picked up for fun, and it has since turned into my business.",
+      "I make every piece by hand, one stem at a time, in the colours you ask for, so no two bouquets come out exactly the same."
     ]
   },
   "perks": [
     {
       "title": "Never wilts",
-      "text": "Soft, fluffy and just as bright next year as it is today."
+      "text": "It stays as soft and bright next year as it is today."
     },
     {
       "title": "Made for you",
-      "text": "Pick the flowers, the colours and the wrapping. Initials and names too."
+      "text": "You pick the flowers, the colours and the wrapping. Initials and names can be added."
     },
     {
       "title": "Ready to gift",
-      "text": "Every order is wrapped, ribboned and packed with care."
+      "text": "Every order comes wrapped and tied with a ribbon."
     }
   ],
   "order": {

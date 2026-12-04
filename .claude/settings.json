@@ -1,6 +1,7 @@
 {
   "enabledPlugins": {
     "marketing-skills@marketingskills": true,
-    "taste-skill@taste-skill": true
+    "taste-skill@taste-skill": true,
+    "humanizer@humanizer": true
   }
 }
