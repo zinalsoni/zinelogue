@@ -22,7 +22,8 @@ export async function loadPhotos() {
     const [, , folder, file] = path.split('/');
     const name = file.replace(/\.[^.]+$/, '');
     const full = await getImage({ src: image, width: Math.min(image.width, 1600) });
-    photos.push({ key: `${folder}/${name}`, folder, title: titleCase(name), image, full: full.src });
+    const thumb = await getImage({ src: image, width: Math.min(image.width, 360) });
+    photos.push({ key: `${folder}/${name}`, folder, title: titleCase(name), image, full: full.src, thumb: thumb.src });
   }
 
   // Folders listed in site.json come first, in that order; new folders are added after them.
@@ -34,7 +35,12 @@ export async function loadPhotos() {
 
   const order = categories.map((c) => c.folder);
   photos.sort((a, b) => order.indexOf(a.folder) - order.indexOf(b.folder));
-  for (const p of photos) p.category = categories.find((c) => c.folder === p.folder).title;
+  photos.forEach((p, i) => {
+    const cat = categories.find((c) => c.folder === p.folder);
+    p.category = cat.title;
+    p.blurb = cat.blurb;
+    p.no = i + 1;
+  });
 
   return { photos, categories };
 }

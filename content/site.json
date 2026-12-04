@@ -1,6 +1,7 @@
 {
   "brand": "Zinelogue",
   "instagram": "zinelogue",
+  "whatsapp": "",
   "tagline": "Handmade happiness",
   "announcement": "Every piece handmade to order",
   "seal": "Handmade with love ✦ Made to order ✦",
@@ -75,16 +76,16 @@
     "title": "How to order",
     "steps": [
       {
-        "title": "Pick a piece",
-        "text": "Find something you love in the collection, or bring your own idea."
+        "title": "Fill your bag",
+        "text": "Add the pieces you like. You can note colours, a name or an initial on each one."
       },
       {
-        "title": "DM on Instagram",
-        "text": "Send a screenshot with your colours, occasion and the date you need it by."
+        "title": "Send it on Instagram",
+        "text": "Your bag turns into a ready-written message. Paste it into our Instagram chat and send."
       },
       {
         "title": "Made and delivered",
-        "text": "Your order is handmade, packed and sent your way. Pricing and delivery details are shared in DM."
+        "text": "Price and delivery are confirmed in the chat, then your order is made by hand and sent to you."
       }
     ]
   },
