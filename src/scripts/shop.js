@@ -23,7 +23,47 @@ const save = () => {
 };
 const count = () => bag.reduce((n, i) => n + i.qty, 0);
 
-function addToBag(key, qty = 1, note = '') {
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// A little flower hops from where you tapped into the bag button.
+function flyToBag(from) {
+  const target = $('bag-open');
+  const bump = () => {
+    target.classList.remove('bump');
+    void target.offsetWidth;
+    target.classList.add('bump');
+  };
+  if (calm || !from || !target.animate) return bump();
+  const a = from.getBoundingClientRect();
+  const b = target.getBoundingClientRect();
+  const x0 = a.left + a.width / 2;
+  const y0 = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - x0;
+  const dy = b.top + b.height / 2 - y0;
+  const fly = document.createElement('div');
+  fly.className = 'fly';
+  fly.innerHTML = '<svg viewBox="0 0 100 100"><use href="#flower"></use></svg>';
+  document.body.append(fly);
+  const time = { duration: 750, fill: 'forwards' };
+  // sideways at a steady pace, upwards with a lift first: together they make an arc
+  fly.animate([{ transform: `translate(${x0}px, ${y0}px)` }, { transform: `translate(${x0 + dx}px, ${y0}px)` }], {
+    ...time,
+    easing: 'ease-in',
+  });
+  fly.firstChild.animate(
+    [
+      { transform: 'translateY(0) scale(0.4) rotate(0deg)' },
+      { transform: `translateY(${Math.min(dy * 0.5, -60)}px) scale(1.3) rotate(160deg)`, offset: 0.45 },
+      { transform: `translateY(${dy}px) scale(0.5) rotate(320deg)` },
+    ],
+    { ...time, easing: 'ease-out' },
+  ).onfinish = () => {
+    fly.remove();
+    bump();
+  };
+}
+
+function addToBag(key, qty = 1, note = '', from = null) {
   const item = bag.find((i) => i.key === key);
   if (item) {
     item.qty = Math.min(20, item.qty + qty);
@@ -33,6 +73,7 @@ function addToBag(key, qty = 1, note = '') {
   }
   save();
   renderBag();
+  flyToBag(from);
   toast(`${byKey.get(key).title} added to your bag`);
 }
 
@@ -68,6 +109,30 @@ const io = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 
+// The three hero photos drift at slightly different speeds while you scroll.
+const drifters = [...document.querySelectorAll('[data-drift]')];
+if (!calm && drifters.length) {
+  let queued = false;
+  const drift = () => {
+    queued = false;
+    if (scrollY > innerHeight * 1.5) return;
+    drifters.forEach((el) => (el.style.translate = `0 ${(scrollY * el.dataset.drift).toFixed(1)}px`));
+  };
+  addEventListener(
+    'scroll',
+    () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(drift);
+      }
+    },
+    { passive: true },
+  );
+}
+
+/* ---------- Phone menu ---------- */
+$('menu-open').addEventListener('click', () => $('menu').showModal());
+
 /* ---------- Stepper helper ---------- */
 function stepper(value, onChange) {
   const wrap = document.createElement('div');
@@ -97,8 +162,11 @@ function showPiece(i) {
   current = (i + pieces.length) % pieces.length;
   const p = pieces[current];
   const img = $('v-img');
+  img.classList.remove('ready');
   img.src = p.full;
   img.alt = p.title;
+  const shown = () => img.src.endsWith(p.full) && img.classList.add('ready');
+  (img.decode ? img.decode() : Promise.resolve()).then(shown, shown);
   $('v-cat').textContent = `${p.category} · N° ${pad(p.no)}`;
   $('v-title').textContent = p.title;
   $('v-blurb').textContent = p.blurb;
@@ -139,13 +207,28 @@ viewer.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') showPiece(current - 1);
   if (e.key === 'ArrowRight') showPiece(current + 1);
 });
+// Swipe the photo sideways on a phone
+let swipeX = null;
+const stage = viewer.querySelector('.viewer-stage');
+stage.addEventListener('touchstart', (e) => (swipeX = e.touches[0].clientX), { passive: true });
+stage.addEventListener(
+  'touchend',
+  (e) => {
+    if (swipeX === null) return;
+    const dx = e.changedTouches[0].clientX - swipeX;
+    swipeX = null;
+    if (Math.abs(dx) > 48) showPiece(current + (dx < 0 ? 1 : -1));
+  },
+  { passive: true },
+);
 $('v-add').addEventListener('click', () => {
-  addToBag(pieces[current].key, viewQty, $('v-note').value.trim());
+  const from = $('v-add').getBoundingClientRect();
   viewer.close();
+  addToBag(pieces[current].key, viewQty, $('v-note').value.trim(), { getBoundingClientRect: () => from });
 });
 
 /* Quick add from the grid */
-document.querySelectorAll('[data-add]').forEach((el) => el.addEventListener('click', () => addToBag(el.dataset.add)));
+document.querySelectorAll('[data-add]').forEach((el) => el.addEventListener('click', () => addToBag(el.dataset.add, 1, '', el)));
 
 /* ---------- Bag drawer ---------- */
 const bagEl = $('bag');
@@ -157,7 +240,7 @@ function openBag() {
 }
 $('bag-open').addEventListener('click', openBag);
 document.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => el.closest('dialog').close()));
-[viewer, bagEl].forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
+[viewer, bagEl, $('menu')].forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
 
 function renderBag() {
   const n = count();
@@ -170,7 +253,6 @@ function renderBag() {
   document.querySelectorAll('[data-add]').forEach((el) => {
     const inBag = bag.some((i) => i.key === el.dataset.add);
     el.classList.toggle('in-bag', inBag);
-    el.textContent = inBag ? '✓' : '+';
   });
 
   $('bag-items').replaceChildren(

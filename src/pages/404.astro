@@ -1,0 +1,49 @@
+---
+import '@fontsource/great-vibes';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/dm-sans';
+import '../styles/global.css';
+import site from '../../content/site.json';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found | {site.brand}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body>
+    <main class="lost">
+      <a class="wordmark" href="/">{site.brand}</a>
+      <h1>This page has wandered off</h1>
+      <p>The link may be old. Everything we make is on the home page.</p>
+      <a class="btn btn-solid" href="/">Back to the collection</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  .lost {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 2rem 1.25rem;
+    text-align: center;
+  }
+  .lost .wordmark {
+    font-size: 3.5rem;
+  }
+  .lost h1 {
+    font-style: italic;
+    font-size: clamp(2.2rem, 7vw, 3.5rem);
+  }
+  .lost p {
+    color: var(--muted);
+    max-width: 26rem;
+  }
+</style>

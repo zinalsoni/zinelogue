@@ -12,7 +12,17 @@
   --gold-ink: #93702c;
   --line: #f3d3dc;
 
+  --butter: #f1c95a;
+  --lilac: #b9a5ea;
+  --leaf: #9ccba6;
+  /* each collection chapter overrides these two */
+  --tint: var(--pink-200);
+  --stem: var(--pink-300);
+
   --script: 'Great Vibes', cursive;
+  --hand: 'Gaegu', 'Comic Sans MS', cursive;
+  /* faint paper speckle, tiled */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .56 0 0 0 0 .21 0 0 0 0 .38 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
   --sans: 'DM Sans Variable', system-ui, sans-serif;
 
@@ -33,7 +43,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--pink-50);
+  background: var(--grain), var(--pink-50);
   color: var(--ink);
   font-family: var(--sans);
   font-size: 1.0625rem;
@@ -84,27 +94,43 @@ p {
   border-radius: 6px;
 }
 
-/* Line, blossom, line */
+/* Squiggle, flower, squiggle */
 .ornament {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 0.6rem;
   color: var(--pink-300);
 }
-.ornament::before,
-.ornament::after {
-  content: '';
-  width: 3.5rem;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold));
+.ornament .squig {
+  width: 4.25rem;
+  height: 0.6rem;
 }
-.ornament::after {
+.ornament .squig:last-child {
   transform: scaleX(-1);
 }
-.ornament svg {
-  width: 1.15rem;
-  height: 1.15rem;
+.ornament .bud {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: #ef9dba;
+}
+
+/* A pipe-cleaner line that draws itself when it scrolls into view */
+.squig {
+  display: block;
+  overflow: visible;
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s 0.25s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.js .reveal:not(.in) .squig {
+  stroke-dashoffset: 1.05;
+}
+
+/* Handwritten asides */
+.note {
+  font: 700 1.35rem/1.15 var(--hand);
+  color: var(--rose);
 }
 
 /* ---------- Buttons ---------- */
@@ -121,32 +147,42 @@ p {
   border: 1px solid var(--rose);
   cursor: pointer;
   transition:
-    transform 0.25s,
+    transform 0.18s,
     background 0.25s,
-    color 0.25s,
-    box-shadow 0.25s;
+    box-shadow 0.18s;
 }
 .btn svg {
   width: 1.1rem;
   height: 1.1rem;
 }
+/* flat colour with a little ledge underneath, so it presses like a real button */
 .btn-solid {
-  background: linear-gradient(135deg, #cf6791, var(--rose) 55%, #a8416d);
+  background: var(--rose);
   color: #fff;
-  box-shadow: 0 14px 28px -14px var(--rose);
-}
-.btn-solid:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 32px -14px var(--rose);
+  box-shadow: 0 4px 0 var(--rose-deep);
 }
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.6);
+  background: #fff;
   color: var(--rose);
   border-color: var(--pink-300);
+  box-shadow: 0 4px 0 var(--pink-200);
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-solid:hover {
+  box-shadow: 0 6px 0 var(--rose-deep);
 }
 .btn-ghost:hover {
-  background: #fff;
-  border-color: var(--rose);
+  box-shadow: 0 6px 0 var(--pink-200);
+}
+.btn-solid:active,
+.btn-ghost:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--rose-deep);
+}
+.btn-ghost:active {
+  box-shadow: 0 1px 0 var(--pink-200);
 }
 .btn-sm {
   padding: 0.7rem 1.25rem;
@@ -190,6 +226,33 @@ p {
   color: var(--rose);
   text-decoration: none;
   padding-top: 0.25rem;
+  transition: rotate 0.3s;
+}
+.wordmark:hover {
+  rotate: -3deg;
+}
+.menu-btn {
+  display: none;
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--pink-300);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.menu-btn i {
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  top: calc(50% - 4px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--rose);
+}
+.menu-btn i + i {
+  top: calc(50% + 3px);
+  right: 1.15rem;
 }
 .nav {
   display: flex;
@@ -204,19 +267,24 @@ p {
   color: var(--muted);
   transition: color 0.2s;
 }
-.nav a:hover {
+.nav a:hover,
+.footer nav a:hover {
   color: var(--rose);
+  text-decoration: underline wavy var(--pink-300);
+  text-underline-offset: 0.55em;
 }
 .header .btn {
   justify-self: end;
 }
 @media (max-width: 860px) {
   .header .wrap {
-    grid-template-columns: 1fr auto;
     height: 4.25rem;
   }
   .nav {
     display: none;
+  }
+  .menu-btn {
+    display: block;
   }
   .wordmark {
     font-size: 2.15rem;
@@ -233,23 +301,8 @@ p {
     radial-gradient(34rem 24rem at 0% 0%, #fbd0db 0%, transparent 62%),
     radial-gradient(34rem 26rem at 100% 12%, #fcdce4 0%, transparent 64%),
     radial-gradient(44rem 24rem at 50% 100%, #fde3e9 0%, transparent 70%),
+    var(--grain),
     linear-gradient(var(--pink-50), var(--pink-100));
-}
-.cluster {
-  position: absolute;
-  width: clamp(11rem, 26vw, 21rem);
-  aspect-ratio: 1;
-  pointer-events: none;
-  opacity: 0.9;
-}
-.cluster.tl {
-  top: -1.5rem;
-  left: -1.5rem;
-}
-.cluster.br {
-  right: -1.5rem;
-  bottom: -1.5rem;
-  transform: rotate(180deg);
 }
 .hero .wrap {
   position: relative;
@@ -261,10 +314,93 @@ p {
   line-height: 1;
   margin: 0.6rem 0 0;
   padding: 0.12em 0.1em 0.05em;
-  background: linear-gradient(120deg, #dd7fa6 0%, var(--rose) 45%, var(--rose-deep) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--rose);
+  animation: write 1.5s 0.2s cubic-bezier(0.6, 0.1, 0.2, 1) both;
+}
+/* the name is wiped in left to right, as if written */
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+.hero .wrap > :not(h1, .arches) {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero .ornament {
+  animation-delay: 0.9s;
+}
+.hero-tag {
+  animation-delay: 1s;
+}
+.hero-text {
+  animation-delay: 1.1s;
+}
+.hero-actions {
+  animation-delay: 1.2s;
+}
+
+/* loose flowers drifting around the name */
+.float {
+  position: absolute;
+  width: clamp(2.75rem, 6.5vw, 5.25rem);
+  aspect-ratio: 1;
+  overflow: visible;
+  pointer-events: none;
+  animation:
+    bloom 1s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    bob 7s ease-in-out infinite;
+}
+.f1 {
+  left: 7%;
+  top: 9%;
+  animation-delay: 0.5s, 0s;
+}
+.f2 {
+  right: 9%;
+  top: 16%;
+  width: clamp(2rem, 4.5vw, 3.75rem);
+  animation-delay: 0.8s, -2s;
+}
+.f3 {
+  left: 15%;
+  top: 37%;
+  width: clamp(1.75rem, 3.6vw, 3rem);
+  animation-delay: 1.1s, -4s;
+}
+.f4 {
+  right: 16%;
+  top: 40%;
+  width: clamp(2.25rem, 5vw, 4.25rem);
+  animation-delay: 1.3s, -1s;
+}
+@keyframes bloom {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    translate: 0 -10px;
+    rotate: 14deg;
+  }
+}
+@media (max-width: 700px) {
+  .f1 {
+    left: -0.6rem;
+    top: 1.25rem;
+  }
+  .f2 {
+    right: -0.4rem;
+    top: 2.5rem;
+  }
+  .f3,
+  .f4 {
+    display: none;
+  }
 }
 .hero-tag {
   font-family: var(--serif);
@@ -297,7 +433,87 @@ p {
 }
 .arch {
   position: relative;
+  z-index: 1;
   border-radius: 999px 999px 0.4rem 0.4rem;
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: 0.7s;
+}
+.arch:nth-of-type(2) {
+  animation-delay: 0.82s;
+}
+.arch:nth-of-type(3) {
+  animation-delay: 0.94s;
+}
+/* flowers growing up from behind the photos */
+.grow {
+  position: absolute;
+  z-index: 0;
+  width: 13%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation:
+    grow 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    sway 6s ease-in-out infinite;
+}
+.g1 {
+  left: -9%;
+  bottom: -16%;
+  animation-delay: 1.2s, -1s;
+}
+.g2 {
+  left: 25.4%;
+  bottom: 10%;
+  width: 11.5%;
+  animation-delay: 1.45s, -3s;
+}
+.g3 {
+  right: -9%;
+  bottom: -6%;
+  animation-delay: 1.7s, -2s;
+}
+@keyframes grow {
+  from {
+    transform: translateY(45%) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}
+.hero-note {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  justify-self: center;
+  rotate: -3deg;
+  margin-top: 1.75rem;
+  animation: rise 0.9s 1.9s both;
+}
+.hero-note svg {
+  display: none;
+}
+@media (min-width: 1160px) {
+  .hero-note {
+    position: absolute;
+    right: 100%;
+    top: 1%;
+    width: 8.5rem;
+    margin: 0 1.25rem 0 0;
+    rotate: -7deg;
+    text-align: right;
+  }
+  .hero-note svg {
+    display: block;
+    width: 3.75rem;
+    height: 2.4rem;
+    margin: 0.2rem 0 0 auto;
+  }
 }
 /* fine gold outline sitting just outside each photo */
 .arch::before {
@@ -316,7 +532,7 @@ p {
   border-radius: inherit;
   box-shadow: var(--shadow);
 }
-.arch:nth-child(2) img {
+.arch:nth-of-type(2) img {
   aspect-ratio: 3 / 4.7;
 }
 .seal {
@@ -329,6 +545,8 @@ p {
   background: var(--pink-50);
   box-shadow: 0 12px 28px -14px rgba(143, 53, 96, 0.6);
   color: var(--rose);
+  z-index: 2;
+  animation: bloom 0.9s 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 .seal .ring {
   width: 100%;
@@ -347,7 +565,7 @@ p {
   top: 31%;
   width: 38%;
   height: 38%;
-  color: var(--pink-300);
+  color: #ef9dba;
 }
 @keyframes spin {
   to {
@@ -386,9 +604,11 @@ p {
   white-space: nowrap;
 }
 .ticker svg {
-  width: 0.8rem;
-  height: 0.8rem;
-  color: var(--gold);
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
 }
 @keyframes slide {
   to {
@@ -455,19 +675,23 @@ section {
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   margin-top: clamp(3rem, 6vw, 5rem);
-  padding-top: clamp(3rem, 6vw, 5rem);
-  border-top: 1px solid var(--line);
-  scroll-margin-top: 3rem;
+  scroll-margin-top: 6rem;
 }
 .chapter-head {
   position: sticky;
   top: 6.75rem;
   align-self: start;
 }
+.chapter-head .squig {
+  width: 8rem;
+  height: 1.05rem;
+  color: var(--stem);
+  margin-bottom: 1.5rem;
+}
 .chapter-no {
   display: block;
   font: italic 400 clamp(4rem, 8vw, 6.5rem) / 0.85 var(--serif);
-  color: var(--pink-300);
+  color: var(--stem);
 }
 .chapter-head h3 {
   font-size: clamp(2.3rem, 4.4vw, 3.5rem);
@@ -506,10 +730,24 @@ section {
   aspect-ratio: 4 / 5;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: 1.1rem;
   overflow: hidden;
-  background: var(--pink-100);
+  background: var(--tint);
   cursor: zoom-in;
+  transition: clip-path 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.js .piece.reveal:not(.in) .piece-photo {
+  clip-path: inset(7% round 1.1rem);
+}
+.piece:has(.piece-photo:hover) h4 {
+  text-decoration: underline wavy var(--stem);
+  text-underline-offset: 0.3em;
+}
+@media (min-width: 861px) {
+  /* right-hand column sits a step lower */
+  .piece.r {
+    margin-top: 3.5rem;
+  }
 }
 .piece.s6 .piece-photo {
   aspect-ratio: 5 / 4;
@@ -538,20 +776,46 @@ section {
   cursor: pointer;
   box-shadow: 0 8px 20px -8px rgba(90, 30, 60, 0.55);
   transition:
-    transform 0.2s,
+    transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
     background 0.2s,
     color 0.2s;
 }
+/* the plus is two bars that fold into a tick once the piece is in the bag */
+.piece-add::before,
+.piece-add::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.95rem;
+  height: 2px;
+  margin: -1px 0 0 -0.475rem;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.3s,
+    width 0.3s;
+}
+.piece-add::after {
+  transform: rotate(90deg);
+}
 .piece-add:hover {
-  transform: scale(1.08);
+  transform: scale(1.1) rotate(90deg);
 }
 .piece-add:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
 }
 .piece-add.in-bag {
   background: var(--rose);
   color: #fff;
-  font-size: 1.05rem;
+  transform: none;
+}
+.piece-add.in-bag::before {
+  width: 0.5rem;
+  transform: translate(0.02rem, 0.2rem) rotate(45deg);
+}
+.piece-add.in-bag::after {
+  transform: translate(0.22rem, 0.02rem) rotate(-50deg);
 }
 .piece-meta {
   display: flex;
@@ -727,6 +991,15 @@ html:has(dialog[open]) {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 0.45s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.viewer-stage img.ready {
+  opacity: 1;
+  transform: none;
 }
 .viewer-nav {
   position: absolute;
@@ -797,9 +1070,9 @@ html:has(dialog[open]) {
 }
 .viewer-facts svg {
   flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  color: var(--gold);
+  width: 1rem;
+  height: 1rem;
+  color: #ef9dba;
 }
 .viewer-buy {
   display: flex;
@@ -827,7 +1100,7 @@ html:has(dialog[open]) {
   background: var(--pink-100);
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 0.6rem;
   cursor: pointer;
 }
 .viewer-thumbs img {
@@ -903,6 +1176,22 @@ html:has(dialog[open]) {
   font-size: 0.7rem;
   letter-spacing: 0;
 }
+.bag-btn.bump {
+  animation: bump 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.18) rotate(-4deg);
+  }
+}
+@media (max-width: 560px) {
+  .bag-btn {
+    padding: 0 0.8rem;
+  }
+  .bag-btn span {
+    display: none;
+  }
+}
 .bag-btn b[hidden] {
   display: none;
 }
@@ -955,9 +1244,22 @@ html:has(dialog[open]) {
   text-align: center;
   padding: 3rem 0;
 }
+.bag-empty svg {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: 0 auto 1rem;
+  animation: bob 6s ease-in-out infinite;
+}
 .bag-empty p {
   font: italic 1.6rem var(--serif);
-  margin-bottom: 1.5rem;
+}
+.bag-empty .note {
+  font: 700 1.3rem var(--hand);
+  margin: 0.2rem 0 1.75rem;
+}
+.bag-items li {
+  animation: rise 0.45s both;
 }
 .bag-items {
   list-style: none;
@@ -975,7 +1277,7 @@ html:has(dialog[open]) {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 2px;
+  border-radius: 0.7rem;
   background: var(--pink-100);
 }
 .bag-items h3 {
@@ -1090,11 +1392,17 @@ html:has(dialog[open]) {
   border-left: 1px solid var(--line);
 }
 .perk svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--pink-300);
-  margin: 0 auto 0.8rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 auto 0.9rem;
   display: block;
+  transition: rotate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.js .perk:not(.in) svg {
+  rotate: -120deg;
+}
+.perk:hover svg {
+  rotate: 72deg;
 }
 .perk h3 {
   font-size: 1.75rem;
@@ -1141,8 +1449,39 @@ html:has(dialog[open]) {
   border: 1px solid var(--gold);
 }
 .about-logo img {
+  position: relative;
   border-radius: 50%;
   box-shadow: var(--shadow);
+}
+.peek {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  overflow: visible;
+  transition:
+    scale 0.9s cubic-bezier(0.3, 1.4, 0.5, 1),
+    rotate 1.2s;
+}
+.js .about-logo:not(.in) .peek {
+  scale: 0;
+  rotate: -90deg;
+}
+.p1 {
+  left: -4%;
+  top: 6%;
+  transition-delay: 0.5s;
+}
+.p2 {
+  right: -6%;
+  top: 22%;
+  width: 17%;
+  transition-delay: 0.7s;
+}
+.p3 {
+  left: 8%;
+  bottom: -3%;
+  width: 20%;
+  transition-delay: 0.9s;
 }
 .about h2 {
   font-size: clamp(2.4rem, 5.4vw, 3.75rem);
@@ -1159,11 +1498,10 @@ html:has(dialog[open]) {
   max-width: 34rem;
 }
 .about .sign {
-  font-family: var(--script);
-  font-size: 2.75rem;
-  line-height: 1;
+  font: 700 1.9rem/1 var(--hand);
   color: var(--rose);
   margin-top: 1.6rem;
+  rotate: -2deg;
 }
 @media (max-width: 760px) {
   .about .wrap {
@@ -1189,20 +1527,56 @@ html:has(dialog[open]) {
   padding: 0;
   margin: 0;
 }
-.steps li {
-  counter-increment: step;
-  text-align: center;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--gold);
+.steps {
+  position: relative;
 }
-.steps li::before {
-  content: '0' counter(step);
-  display: block;
-  font: italic 500 3.4rem/1 var(--serif);
-  color: var(--pink-300);
-  margin-bottom: 0.7rem;
+/* a stitched line running behind the three flowers */
+.steps::before {
+  content: '';
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 2.5rem;
+  border-top: 2px dashed var(--pink-300);
+}
+.steps li {
+  position: relative;
+  text-align: center;
+}
+.step-no {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  margin: 0 auto 1.1rem;
+  border-radius: 50%;
+  background: var(--pink-50);
+  --bloom-c: #fff;
+}
+.step-no svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: rotate 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+.js .steps li:not(.in) .step-no svg {
+  rotate: -144deg;
+}
+.step-no b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #fff;
+  font: 700 1.4rem/1 var(--hand);
+  color: var(--ink);
 }
 .steps h3 {
+  color: var(--ink);
   font-size: 1.75rem;
   margin-bottom: 0.5rem;
 }
@@ -1210,9 +1584,18 @@ html:has(dialog[open]) {
   color: var(--muted);
   font-size: 0.97rem;
 }
+.order-note {
+  text-align: center;
+  margin-top: 2.75rem;
+  rotate: -1.5deg;
+}
 @media (max-width: 760px) {
   .steps {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+  .steps::before {
+    display: none;
   }
 }
 
@@ -1235,9 +1618,8 @@ html:has(dialog[open]) {
   content: '';
   position: absolute;
   inset: 0.85rem;
-  border: 1px solid var(--gold);
+  border: 2px dashed #fff;
   border-radius: 1.1rem;
-  opacity: 0.6;
   pointer-events: none;
 }
 .closing-card > * {
@@ -1261,8 +1643,18 @@ html:has(dialog[open]) {
 .closing-card .bloom {
   position: absolute;
   z-index: 0;
-  color: rgba(255, 255, 255, 0.55);
-  --bloom-c: rgba(243, 180, 196, 0.7);
+  color: #fff;
+  opacity: 0.75;
+  --bloom-c: #fff;
+  animation: turn 60s linear infinite;
+}
+.closing-card .bloom + .bloom {
+  animation-direction: reverse;
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* ---------- Footer ---------- */
@@ -1298,8 +1690,77 @@ html:has(dialog[open]) {
   min-height: 2.75rem;
   text-decoration: none;
 }
-.footer nav a:hover {
+
+/* ---------- Phone menu ---------- */
+.menu {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 5.5rem 1.75rem 2rem;
+  border: 0;
+  overflow: hidden;
+  background: var(--grain), var(--pink-100);
+  color: var(--ink);
+}
+.menu[open] {
+  animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.menu .close-x {
+  position: absolute;
+  top: 0.75rem;
+  right: 1.25rem;
+}
+.menu nav {
+  display: grid;
+  gap: 0.4rem;
+}
+.menu nav a {
+  font: italic 500 clamp(2.4rem, 11vw, 3.4rem) / 1.25 var(--serif);
+  text-decoration: none;
+  animation: rise 0.6s both;
+}
+.menu nav a:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.menu nav a:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.menu nav a:nth-child(4) {
+  animation-delay: 0.18s;
   color: var(--rose);
+}
+.menu-flower {
+  position: absolute;
+  right: 1.5rem;
+  bottom: -3rem;
+  width: 6.5rem;
+  height: 20.8rem;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation:
+    grow 1.2s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    sway 6s ease-in-out infinite;
+}
+
+/* the flower that hops from a piece into the bag */
+.fly {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 2.4rem;
+  height: 2.4rem;
+  margin: -1.2rem 0 0 -1.2rem;
+  pointer-events: none;
+  color: #ef9dba;
+}
+.fly svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* ---------- Reveal ---------- */
@@ -1307,8 +1768,8 @@ html:has(dialog[open]) {
   opacity: 0;
   transform: translateY(20px);
   transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
+    opacity 0.8s ease var(--d, 0ms),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
 }
 .js .reveal.in {
   opacity: 1;

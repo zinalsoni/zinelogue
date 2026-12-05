@@ -29,6 +29,13 @@ Everything written on the site (headline, about, order steps, Instagram handle) 
 
 The three big photos at the top are listed under `hero.photos` as `folder/filename` without the extension.
 
+## The bag and orders
+
+Visitors add pieces to a bag, then the site writes the order as a message. There is no payment on the site.
+
+- Instagram cannot open a chat with a message already typed, so the order is copied and the visitor pastes it into your chat.
+- If you also take orders on WhatsApp, put your number with country code in `whatsapp` in `content/site.json` (for example `"919812345678"`). A WhatsApp button then appears in the bag, and it opens with the order already typed.
+
 ## Preview on your computer
 
 ```bash
@@ -41,6 +48,8 @@ Then open http://localhost:4321. Changes show up as you save.
 ## Colours and fonts
 
 Brand colours are at the top of `src/styles/global.css`. The page layout is `src/pages/index.astro`.
+
+Each category gets its own soft colour (pink, yellow, lilac, peach, mint, then it repeats). Those are the `tints` list near the top of `src/pages/index.astro`.
 
 ## Publishing
 

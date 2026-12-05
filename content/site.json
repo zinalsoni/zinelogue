@@ -4,13 +4,14 @@
   "whatsapp": "",
   "tagline": "Handmade happiness",
   "announcement": "Every piece handmade to order",
-  "seal": "Handmade with love ✦ Made to order ✦",
+  "seal": "Handmade with love • Made to order •",
   "description": "Handmade pipe-cleaner bouquets, keychains, festive diyas and torans. Forever flowers, made to order.",
   "hero": {
     "eyebrow": "Handmade pipe-cleaner florals",
     "titleStart": "Flowers that never stop",
     "titleScript": "smiling",
     "text": "Bouquets, keychains and festive décor, twisted petal by petal from soft chenille stems. They never need water and they never wilt.",
+    "note": "yes, it's all pipe cleaners!",
     "photos": [
       "bouquets/01-colourful-bliss",
       "diyas/01-lavender-tealight-pair",
@@ -53,6 +54,7 @@
   ],
   "about": {
     "title": "Born to be an artist",
+    "sign": "with love, Zinal",
     "paragraphs": [
       "Hi, I'm Zinal. Zinelogue started as a hobby I picked up for fun, and it has since turned into my business.",
       "I make every piece by hand, one stem at a time, in the colours you ask for, so no two bouquets come out exactly the same."
@@ -74,6 +76,7 @@
   ],
   "order": {
     "title": "How to order",
+    "note": "No payment on the site. We sort out price and delivery in the chat.",
     "steps": [
       {
         "title": "Fill your bag",

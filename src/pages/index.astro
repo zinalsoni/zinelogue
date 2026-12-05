@@ -4,6 +4,8 @@ import '@fontsource/great-vibes';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 import '@fontsource-variable/dm-sans';
+import '@fontsource/gaegu/latin-400.css';
+import '@fontsource/gaegu/latin-700.css';
 import '../styles/global.css';
 import site from '../../content/site.json';
 import logo from '../assets/logo.png';
@@ -21,7 +23,15 @@ for (const p of photos) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
-const chapters = categories.map((c) => {
+// Soft pipe-cleaner colours, one per chapter: [background tint, stem colour]
+const tints = [
+  ['#fad6df', '#e58fae'],
+  ['#fdf0c4', '#dfb548'],
+  ['#e6defa', '#a892de'],
+  ['#fde3d0', '#eaa174'],
+  ['#d8efdd', '#7dbd8e'],
+];
+const chapters = categories.map((c, ci) => {
   const list = photos.filter((p) => p.folder === c.folder);
   const odd = list.length % 2 === 1;
   // An odd chapter opens with one wide piece when the photo is sharp enough,
@@ -29,7 +39,10 @@ const chapters = categories.map((c) => {
   const feature = odd && list[0].image.width >= 700;
   const tail = odd && !feature && list.length >= 3;
   const span = (i) => (feature && i === 0 ? 's6' : tail && i >= list.length - 3 ? 's2' : 's3');
-  return { ...c, list, tail, span };
+  // Column a piece lands in (desktop), used to stagger the right-hand column.
+  const col = (i) => (span(i) === 's6' ? 0 : span(i) === 's2' ? i - (list.length - 3) : (i - (feature ? 1 : 0)) % 2);
+  const [tint, stem] = tints[ci % tints.length];
+  return { ...c, list, tail, span, col, tint, stem };
 });
 const data = photos.map(({ key, folder, title, category, blurb, no, full, thumb }) => ({
   key, folder, title, category, blurb, no, full, thumb,
@@ -60,33 +73,37 @@ const title = `${site.brand} | ${site.tagline}`;
   <body data-brand={site.brand} data-whatsapp={site.whatsapp}>
     <!-- Reusable icons -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <symbol id="blossom" viewBox="0 0 100 100">
-        <g fill="currentColor">
-          <ellipse cx="50" cy="24" rx="15" ry="22"></ellipse>
-          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(72 50 50)"></ellipse>
-          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(144 50 50)"></ellipse>
-          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(216 50 50)"></ellipse>
-          <ellipse cx="50" cy="24" rx="15" ry="22" transform="rotate(288 50 50)"></ellipse>
+      <defs>
+        <!-- Roughens a stroke so it reads as a fuzzy chenille stem -->
+        <filter id="fuzz" x="-30%" y="-120%" width="160%" height="340%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </defs>
+      <!-- A flower bent from loops, the way the real ones are made -->
+      <symbol id="flower" viewBox="0 0 100 100">
+        <g fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="7.500" stroke-linecap="round" stroke-linejoin="round" filter="url(#fuzz)">
+          <path id="petal" d="M50 52 C26 36 32 7 50 7 C68 7 74 36 50 52"></path>
+          <use href="#petal" transform="rotate(72 50 50)"></use>
+          <use href="#petal" transform="rotate(144 50 50)"></use>
+          <use href="#petal" transform="rotate(216 50 50)"></use>
+          <use href="#petal" transform="rotate(288 50 50)"></use>
         </g>
-        <circle cx="50" cy="50" r="8" style="fill:var(--bloom-c, #e3b765)"></circle>
+        <circle cx="50" cy="50" r="10" filter="url(#fuzz)" style="fill:var(--bloom-c, #f1c95a)"></circle>
       </symbol>
-      <symbol id="cluster" viewBox="0 0 300 300">
-        <use href="#blossom" x="-30" y="-30" width="150" height="150" style="color:#f7bccb;--bloom-c:#dd6f9a" opacity=".85" transform="rotate(12 45 45)"></use>
-        <use href="#blossom" x="95" y="-20" width="100" height="100" style="color:#fbd0da;--bloom-c:#e88fb0" opacity=".9" transform="rotate(-20 145 30)"></use>
-        <use href="#blossom" x="-15" y="105" width="95" height="95" style="color:#f9c6d3;--bloom-c:#e88fb0" opacity=".8" transform="rotate(40 32 152)"></use>
-        <use href="#blossom" x="80" y="80" width="70" height="70" style="color:#f3a9bc;--bloom-c:#c95a88" opacity=".8"></use>
-        <use href="#blossom" x="185" y="35" width="52" height="52" style="color:#fbd6df;--bloom-c:#e88fb0" opacity=".85" transform="rotate(25 211 61)"></use>
-        <use href="#blossom" x="40" y="200" width="46" height="46" style="color:#fbd6df;--bloom-c:#e88fb0" opacity=".8"></use>
-        <use href="#blossom" x="150" y="130" width="32" height="32" style="color:#f7bccb;--bloom-c:#dd6f9a" opacity=".7"></use>
-        <use href="#blossom" x="240" y="105" width="24" height="24" style="color:#f9c6d3;--bloom-c:#dd6f9a" opacity=".7"></use>
-        <use href="#blossom" x="112" y="215" width="22" height="22" style="color:#f3a9bc;--bloom-c:#c95a88" opacity=".6"></use>
-        <g fill="#f3a9bc" opacity=".6">
-          <circle cx="205" cy="150" r="3"></circle><circle cx="262" cy="60" r="2.500"></circle>
-          <circle cx="165" cy="200" r="2.500"></circle><circle cx="80" cy="268" r="3"></circle><circle cx="25" cy="262" r="2"></circle>
+      <symbol id="stemflower" viewBox="0 0 100 320">
+        <g fill="none" stroke-width="7" stroke-linecap="round" filter="url(#fuzz)" style="stroke:var(--leaf, #9ccba6)">
+          <path d="M50 320 C44 250 58 190 50 70"></path>
+          <path d="M51 218 C78 208 92 180 84 162 C66 168 54 192 51 218"></path>
         </g>
+        <use href="#flower" x="8" y="0" width="84" height="84"></use>
       </symbol>
-      <symbol id="sparkle" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"></path>
+      <symbol id="squiggle" viewBox="0 0 180 24">
+        <path pathLength="1" fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round" filter="url(#fuzz)" d="M5 12q11-14 22 0t22 0 22 0 22 0 22 0 22 0 22 0 16 0"></path>
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 80 50" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8C30 2 58 12 70 40"></path>
+        <path d="M57 35l13 6 3-14"></path>
       </symbol>
       <symbol id="bag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 8h14l-1 12H6L5 8z"></path>
@@ -103,6 +120,7 @@ const title = `${site.brand} | ${site.tagline}`;
 
     <header class="header" id="top">
       <div class="wrap">
+        <button class="menu-btn" id="menu-open" type="button" aria-label="Open menu"><i></i><i></i></button>
         <nav class="nav" aria-label="Main">
           <a href="#collection">Collection</a>
           <a href="#about">The artist</a>
@@ -117,12 +135,14 @@ const title = `${site.brand} | ${site.tagline}`;
 
     <main>
       <section class="hero">
-        <svg class="cluster tl" aria-hidden="true"><use href="#cluster"></use></svg>
-        <svg class="cluster br" aria-hidden="true"><use href="#cluster"></use></svg>
+        <svg class="float f1" aria-hidden="true" style="color:#f3a9c0"><use href="#flower"></use></svg>
+        <svg class="float f2" aria-hidden="true" style="color:#c9b8f0;--bloom-c:#fff"><use href="#flower"></use></svg>
+        <svg class="float f3" aria-hidden="true" style="color:#f4d77a;--bloom-c:#f3a9c0"><use href="#flower"></use></svg>
+        <svg class="float f4" aria-hidden="true" style="color:#f7bccb;--bloom-c:#fff"><use href="#flower"></use></svg>
         <div class="wrap">
           <p class="eyebrow">{site.hero.eyebrow}</p>
           <h1>{site.brand}</h1>
-          <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+          <div class="ornament" aria-hidden="true"><svg class="squig"><use href="#squiggle"></use></svg><svg class="bud"><use href="#flower"></use></svg><svg class="squig"><use href="#squiggle"></use></svg></div>
           <p class="hero-tag">{site.hero.titleStart} {site.hero.titleScript}</p>
           <p class="hero-text">{site.hero.text}</p>
           <div class="hero-actions">
@@ -133,9 +153,12 @@ const title = `${site.brand} | ${site.tagline}`;
           </div>
 
           <div class="arches" aria-hidden="true">
+            <svg class="grow g1" viewBox="0 0 100 320" style="color:#ef9dba"><use href="#stemflower"></use></svg>
+            <svg class="grow g2" viewBox="0 0 100 320" style="color:#f0cb62;--bloom-c:#f3a9c0"><use href="#stemflower"></use></svg>
+            <svg class="grow g3" viewBox="0 0 100 320" style="color:#b9a5ea;--bloom-c:#fff3c9"><use href="#stemflower"></use></svg>
             {
-              heroPhotos.map((p) => (
-                <div class="arch">
+              heroPhotos.map((p, i) => (
+                <div class="arch" data-drift={[0.03, -0.02, 0.045][i]}>
                   <Image src={p.image} alt="" width={720} loading="eager" />
                 </div>
               ))
@@ -145,15 +168,16 @@ const title = `${site.brand} | ${site.tagline}`;
                 <defs><path id="seal-path" d="M50 50 m-37 0 a37 37 0 1 1 74 0 a37 37 0 1 1 -74 0"></path></defs>
                 <text><textPath href="#seal-path" textLength="228">{site.seal}</textPath></text>
               </svg>
-              <svg class="bud"><use href="#blossom"></use></svg>
+              <svg class="bud"><use href="#flower"></use></svg>
             </div>
+            <p class="note hero-note">{site.hero.note}<svg><use href="#arrow"></use></svg></p>
           </div>
         </div>
       </section>
 
       <div class="ticker" aria-hidden="true">
         <div class="ticker-track">
-          {ticker.map((t) => <span>{t}<svg><use href="#sparkle"></use></svg></span>)}
+          {ticker.map((t, i) => <span>{t}<svg style={`color:${tints[i % tints.length][1]}`}><use href="#flower"></use></svg></span>)}
         </div>
       </div>
 
@@ -162,7 +186,7 @@ const title = `${site.brand} | ${site.tagline}`;
           <div class="section-head reveal">
             <p class="eyebrow">The collection</p>
             <h2>Made by hand, <em>one stem at a time</em></h2>
-            <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+            <div class="ornament" aria-hidden="true"><svg class="squig"><use href="#squiggle"></use></svg><svg class="bud"><use href="#flower"></use></svg><svg class="squig"><use href="#squiggle"></use></svg></div>
             <p>Tap a piece to see it up close. Add what you like to your bag and send the whole order on Instagram.</p>
           </div>
           <nav class="index" aria-label="Collections">
@@ -172,8 +196,9 @@ const title = `${site.brand} | ${site.tagline}`;
 
         {
           chapters.map((c, i) => (
-            <div class="wrap chapter" id={`c-${c.folder}`}>
-              <header class="chapter-head">
+            <div class="wrap chapter" id={`c-${c.folder}`} style={`--tint:${c.tint};--stem:${c.stem}`}>
+              <header class="chapter-head reveal">
+                <svg class="squig" aria-hidden="true"><use href="#squiggle"></use></svg>
                 <span class="chapter-no" aria-hidden="true">{pad(i + 1)}</span>
                 <h3>{c.title}</h3>
                 <p>{c.blurb}</p>
@@ -181,7 +206,7 @@ const title = `${site.brand} | ${site.tagline}`;
               </header>
               <div class:list={['pieces', { tail: c.tail }]}>
                 {c.list.map((p, j) => (
-                  <article class:list={['piece', c.span(j)]}>
+                  <article class:list={['piece', 'reveal', c.span(j), { r: c.span(j) === 's3' && c.col(j) === 1 }]} style={`--d:${c.col(j) * 110}ms`}>
                     <div class="piece-frame">
                       <button class="piece-photo" type="button" data-open={p.key} aria-label={`View ${p.title}`}>
                         <Image
@@ -192,7 +217,7 @@ const title = `${site.brand} | ${site.tagline}`;
                           loading="lazy"
                         />
                       </button>
-                      <button class="piece-add" type="button" data-add={p.key} aria-label={`Add ${p.title} to bag`}>+</button>
+                      <button class="piece-add" type="button" data-add={p.key} aria-label={`Add ${p.title} to bag`}></button>
                     </div>
                     <div class="piece-meta">
                       <h4>{p.title}</h4>
@@ -209,9 +234,9 @@ const title = `${site.brand} | ${site.tagline}`;
       <section class="promise" aria-label="Why Zinelogue">
         <div class="wrap perks">
           {
-            site.perks.map((k) => (
-              <div class="perk reveal">
-                <svg><use href="#blossom" /></svg>
+            site.perks.map((k, i) => (
+              <div class="perk reveal" style={`--d:${i * 120}ms`}>
+                <svg style={`color:${tints[i][1]}`}><use href="#flower" /></svg>
                 <h3>{k.title}</h3>
                 <p>{k.text}</p>
               </div>
@@ -223,13 +248,16 @@ const title = `${site.brand} | ${site.tagline}`;
       <section class="about" id="about">
         <div class="wrap">
           <div class="about-logo reveal">
+            <svg class="peek p1" aria-hidden="true" style="color:#f0cb62;--bloom-c:#f3a9c0"><use href="#flower"></use></svg>
+            <svg class="peek p2" aria-hidden="true" style="color:#b9a5ea;--bloom-c:#fff3c9"><use href="#flower"></use></svg>
+            <svg class="peek p3" aria-hidden="true" style="color:#ef9dba"><use href="#flower"></use></svg>
             <Image src={logo} alt={`${site.brand} logo`} width={480} />
           </div>
           <div class="reveal">
             <p class="eyebrow">The artist</p>
             <h2>{site.about.title}</h2>
             {site.about.paragraphs.map((t) => <p>{t}</p>)}
-            <p class="sign">{site.brand}</p>
+            <p class="sign">{site.about.sign}</p>
           </div>
         </div>
       </section>
@@ -239,26 +267,28 @@ const title = `${site.brand} | ${site.tagline}`;
           <div class="section-head reveal">
             <p class="eyebrow">Ordering</p>
             <h2>{site.order.title}</h2>
-            <div class="ornament" aria-hidden="true"><svg><use href="#blossom"></use></svg></div>
+            <div class="ornament" aria-hidden="true"><svg class="squig"><use href="#squiggle"></use></svg><svg class="bud"><use href="#flower"></use></svg><svg class="squig"><use href="#squiggle"></use></svg></div>
           </div>
           <ol class="steps">
             {
-              site.order.steps.map((s) => (
-                <li class="reveal">
+              site.order.steps.map((s, i) => (
+                <li class="reveal" style={`--d:${i * 140}ms;color:${tints[i][1]}`}>
+                  <span class="step-no" aria-hidden="true"><svg><use href="#flower"></use></svg><b>{i + 1}</b></span>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </li>
               ))
             }
           </ol>
+          <p class="note order-note reveal">{site.order.note}</p>
         </div>
       </section>
 
       <section class="closing">
         <div class="wrap">
           <div class="closing-card reveal">
-            <span class="bloom" style="width:11rem;height:11rem;left:-2.5rem;top:-2.5rem"><svg width="100%" height="100%"><use href="#blossom"></use></svg></span>
-            <span class="bloom" style="width:14rem;height:14rem;right:-3.5rem;bottom:-4.5rem"><svg width="100%" height="100%"><use href="#blossom"></use></svg></span>
+            <span class="bloom" style="width:11rem;height:11rem;left:-2.5rem;top:-2.5rem"><svg width="100%" height="100%"><use href="#flower"></use></svg></span>
+            <span class="bloom" style="width:14rem;height:14rem;right:-3.5rem;bottom:-4.5rem"><svg width="100%" height="100%"><use href="#flower"></use></svg></span>
             <p class="eyebrow">Made to order</p>
             <h2>{site.closing}</h2>
             <p>Message with the occasion, the colours and the date you need it by.</p>
@@ -280,7 +310,7 @@ const title = `${site.brand} | ${site.tagline}`;
           <a href="#order">Order</a>
           <a href={insta} target="_blank" rel="noopener">Instagram</a>
         </nav>
-        <p>© {new Date().getFullYear()} {site.brand}. Every piece handmade with love.</p>
+        <p>© {new Date().getFullYear()} {site.brand}. Every piece is made by hand.</p>
       </div>
     </footer>
 
@@ -301,9 +331,9 @@ const title = `${site.brand} | ${site.tagline}`;
         <h2 id="v-title"></h2>
         <p class="viewer-blurb" id="v-blurb"></p>
         <ul class="viewer-facts">
-          <li><svg aria-hidden="true"><use href="#sparkle"></use></svg>Handmade to order</li>
-          <li><svg aria-hidden="true"><use href="#sparkle"></use></svg>Made in the colours you choose</li>
-          <li><svg aria-hidden="true"><use href="#sparkle"></use></svg>Price and delivery confirmed on Instagram</li>
+          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Handmade to order</li>
+          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Made in the colours you choose</li>
+          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Price and delivery confirmed on Instagram</li>
         </ul>
         <label class="field">
           Colours, name or initial (optional)
@@ -328,7 +358,9 @@ const title = `${site.brand} | ${site.tagline}`;
       </div>
       <div class="bag-body">
         <div class="bag-empty" id="bag-empty">
+          <svg aria-hidden="true" style="color:#ef9dba"><use href="#flower"></use></svg>
           <p>Your bag is empty</p>
+          <p class="note">pick something pretty</p>
           <a class="btn btn-ghost" href="#collection" data-close>Browse the collection</a>
         </div>
         <ul class="bag-items" id="bag-items"></ul>
@@ -364,6 +396,17 @@ const title = `${site.brand} | ${site.tagline}`;
           </div>
         </div>
       </div>
+    </dialog>
+
+    <dialog class="menu" id="menu" aria-label="Menu">
+      <button type="button" class="close-x" data-close aria-label="Close menu">×</button>
+      <nav aria-label="Menu">
+        <a href="#collection" data-close>Collection</a>
+        <a href="#about" data-close>The artist</a>
+        <a href="#order" data-close>How to order</a>
+        <a href={insta} target="_blank" rel="noopener" data-close>Instagram</a>
+      </nav>
+      <svg class="menu-flower" aria-hidden="true" style="color:#ef9dba"><use href="#stemflower"></use></svg>
     </dialog>
 
     <div class="toast" id="toast" role="status">
