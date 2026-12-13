@@ -1691,6 +1691,43 @@ html:has(dialog[open]) {
   text-decoration: none;
 }
 
+/* ---------- Prices ---------- */
+.piece-meta .price {
+  font: 600 0.95rem var(--sans);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--rose);
+}
+.viewer-price {
+  font: 600 1.35rem var(--sans);
+  color: var(--rose);
+  margin-top: -0.5rem;
+}
+.bag-total {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px dashed var(--pink-300);
+}
+.bag-total[hidden] {
+  display: none;
+}
+.bag-total span {
+  font: italic 500 1.5rem var(--serif);
+}
+.bag-total b {
+  font: 600 1.35rem var(--sans);
+  color: var(--rose);
+}
+.bag-total small {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
 /* ---------- Phone menu ---------- */
 .menu {
   width: 100vw;

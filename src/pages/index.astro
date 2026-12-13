@@ -44,9 +44,10 @@ const chapters = categories.map((c, ci) => {
   const [tint, stem] = tints[ci % tints.length];
   return { ...c, list, tail, span, col, tint, stem };
 });
-const data = photos.map(({ key, folder, title, category, blurb, no, full, thumb }) => ({
-  key, folder, title, category, blurb, no, full, thumb,
+const data = photos.map(({ key, folder, title, category, blurb, no, price, from, full, thumb }) => ({
+  key, folder, title, category, blurb, no, price, from, full, thumb,
 }));
+const money = (p) => (p.price ? `${p.from ? 'From ' : ''}${site.currency}${p.price.toLocaleString('en-IN')}` : '');
 
 const ticker = [...site.ticker, ...site.ticker, ...site.ticker, ...site.ticker];
 const title = `${site.brand} | ${site.tagline}`;
@@ -70,7 +71,7 @@ const title = `${site.brand} | ${site.tagline}`;
       document.documentElement.classList.add('js');
     </script>
   </head>
-  <body data-brand={site.brand} data-whatsapp={site.whatsapp}>
+  <body data-brand={site.brand} data-whatsapp={site.whatsapp} data-currency={site.currency}>
     <!-- Reusable icons -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <defs>
@@ -221,7 +222,7 @@ const title = `${site.brand} | ${site.tagline}`;
                     </div>
                     <div class="piece-meta">
                       <h4>{p.title}</h4>
-                      <span>N° {pad(p.no)}</span>
+                      {p.price ? <span class="price">{money(p)}</span> : <span>N° {pad(p.no)}</span>}
                     </div>
                   </article>
                 ))}
@@ -329,11 +330,12 @@ const title = `${site.brand} | ${site.tagline}`;
           <button type="button" class="close-x" data-close aria-label="Close">×</button>
         </div>
         <h2 id="v-title"></h2>
+        <p class="viewer-price" id="v-price"></p>
         <p class="viewer-blurb" id="v-blurb"></p>
         <ul class="viewer-facts">
           <li><svg aria-hidden="true"><use href="#flower"></use></svg>Handmade to order</li>
           <li><svg aria-hidden="true"><use href="#flower"></use></svg>Made in the colours you choose</li>
-          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Price and delivery confirmed in the chat</li>
+          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Final price and delivery confirmed in the chat</li>
         </ul>
         <label class="field">
           Colours, name or initial (optional)
@@ -364,6 +366,10 @@ const title = `${site.brand} | ${site.tagline}`;
           <a class="btn btn-ghost" href="#collection" data-close>Browse the collection</a>
         </div>
         <ul class="bag-items" id="bag-items"></ul>
+        <div class="bag-total" id="bag-total" hidden>
+          <span>Estimated total</span><b id="bag-total-value"></b>
+          <small id="bag-total-note"></small>
+        </div>
 
         <form class="bag-form" id="bag-form" onsubmit="return false">
           <label class="field">Your name<input type="text" id="o-name" autocomplete="name" maxlength="60" /></label>

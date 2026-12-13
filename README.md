@@ -23,6 +23,15 @@ That's it. The site resizes and compresses it for you, so full-size phone photos
 - **Remove a photo:** delete the file.
 - **New category:** make a new folder in `photos/` and put photos in it. It appears as a new filter button. To give it a nicer name and a description, add it to `categories` in `content/site.json`.
 
+## Add a price
+
+Put the price at the end of the photo's file name, after an underscore:
+
+- `pink-lilies_499.jpg` shows ₹499
+- `pink-lilies_from499.jpg` shows "From ₹499", for pieces whose price depends on size or colours
+
+A photo with no price shows "Price on request". The bag adds the prices up and puts the total in the order message. To change a price, rename the file.
+
 ## Change the text
 
 Everything written on the site (headline, about, order steps, Instagram handle) is in `content/site.json`. Edit the words between the quotes and save.

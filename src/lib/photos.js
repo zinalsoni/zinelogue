@@ -20,10 +20,21 @@ export async function loadPhotos() {
 
   for (const [path, image] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))) {
     const [, , folder, file] = path.split('/');
-    const name = file.replace(/\.[^.]+$/, '');
+    // A price can sit at the end of the file name: "pink-lilies_499.jpg" or "pink-lilies_from499.jpg".
+    const [, name, from, amount] = file.replace(/\.[^.]+$/, '').match(/^(.*?)(?:_(from)?(\d+))?$/i);
+    const price = amount ? Number(amount) : null;
     const full = await getImage({ src: image, width: Math.min(image.width, 1600) });
     const thumb = await getImage({ src: image, width: Math.min(image.width, 360) });
-    photos.push({ key: `${folder}/${name}`, folder, title: titleCase(name), image, full: full.src, thumb: thumb.src });
+    photos.push({
+      key: `${folder}/${name}`,
+      folder,
+      title: titleCase(name),
+      price,
+      from: Boolean(from),
+      image,
+      full: full.src,
+      thumb: thumb.src,
+    });
   }
 
   // Folders listed in site.json come first, in that order; new folders are added after them.

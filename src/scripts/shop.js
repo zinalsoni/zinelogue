@@ -2,9 +2,22 @@
 
 const pieces = JSON.parse(document.getElementById('pieces-data').textContent);
 const byKey = new Map(pieces.map((p) => [p.key, p]));
-const { brand, whatsapp } = document.body.dataset;
+const { brand, whatsapp, currency } = document.body.dataset;
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, '0');
+const rupees = (n) => `${currency}${n.toLocaleString('en-IN')}`;
+const money = (p) => (p.price ? `${p.from ? 'From ' : ''}${rupees(p.price)}` : '');
+// Adds up the pieces that have a price; `open` is true when the final figure can still move.
+function total() {
+  let sum = 0;
+  let open = false;
+  bag.forEach((item) => {
+    const p = byKey.get(item.key);
+    if (p.price) sum += p.price * item.qty;
+    if (!p.price || p.from) open = true;
+  });
+  return { sum, open };
+}
 
 /* ---------- Bag state (kept in this browser only) ---------- */
 const STORE = 'zinelogue-bag';
@@ -169,6 +182,7 @@ function showPiece(i) {
   (img.decode ? img.decode() : Promise.resolve()).then(shown, shown);
   $('v-cat').textContent = `${p.category} · N° ${pad(p.no)}`;
   $('v-title').textContent = p.title;
+  $('v-price').textContent = money(p) || 'Price on request';
   $('v-blurb').textContent = p.blurb;
   $('v-count').textContent = `${pad(current + 1)} / ${pad(pieces.length)}`;
   $('v-note').value = bag.find((b) => b.key === p.key)?.note || '';
@@ -249,6 +263,7 @@ function renderBag() {
   $('bag-open').setAttribute('aria-label', n ? `Open bag, ${n} item${n > 1 ? 's' : ''}` : 'Open bag');
   $('bag-empty').hidden = n > 0;
   $('bag-form').hidden = n === 0;
+  renderTotal();
 
   document.querySelectorAll('[data-add]').forEach((el) => {
     const inBag = bag.some((i) => i.key === el.dataset.add);
@@ -262,7 +277,10 @@ function renderBag() {
       const img = Object.assign(document.createElement('img'), { src: p.thumb, alt: '' });
       const body = document.createElement('div');
       const name = Object.assign(document.createElement('h3'), { textContent: p.title });
-      const cat = Object.assign(document.createElement('p'), { className: 'eyebrow', textContent: p.category });
+      const cat = Object.assign(document.createElement('p'), {
+        className: 'eyebrow',
+        textContent: [p.category, money(p)].filter(Boolean).join(' · '),
+      });
       const note = Object.assign(document.createElement('input'), {
         type: 'text',
         value: item.note || '',
@@ -292,6 +310,7 @@ function renderBag() {
           item.qty = v;
           save();
           $('bag-count').textContent = count();
+          renderTotal();
         }),
         remove,
       );
@@ -302,16 +321,28 @@ function renderBag() {
   );
 }
 
+function renderTotal() {
+  const { sum, open } = total();
+  $('bag-total').hidden = !bag.length || !sum;
+  $('bag-total-value').textContent = `${open ? 'From ' : ''}${rupees(sum)}`;
+  $('bag-total-note').textContent = open
+    ? 'Some pieces are priced to your request. The final price is confirmed in the chat.'
+    : 'The final price and delivery are confirmed in the chat.';
+}
+
 function orderText() {
   const lines = [`Hi ${brand}! I'd like to order:`, ''];
   bag.forEach((item, i) => {
     const p = byKey.get(item.key);
-    lines.push(`${i + 1}. ${p.title} (${p.category}) x ${item.qty}${item.note ? `\n   Note: ${item.note}` : ''}`);
+    const cost = p.price ? ` - ${p.from ? 'from ' : ''}${rupees(p.price * item.qty)}` : '';
+    lines.push(`${i + 1}. ${p.title} (${p.category}) x ${item.qty}${cost}${item.note ? `\n   Note: ${item.note}` : ''}`);
   });
+  const { sum, open } = total();
+  if (sum) lines.push('', `Estimated total: ${open ? 'from ' : ''}${rupees(sum)}`);
   const name = $('o-name').value.trim();
   const date = $('o-date').value;
   const extra = $('o-note').value.trim();
-  lines.push('');
+  if (name || date || extra) lines.push('');
   if (name) lines.push(`Name: ${name}`);
   if (date) {
     const d = new Date(`${date}T00:00:00`);
