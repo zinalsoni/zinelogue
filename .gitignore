@@ -2,3 +2,5 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+.claude/settings.json
+.claude/settings.local.json

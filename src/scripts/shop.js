@@ -1,29 +1,24 @@
-// Collection viewer + order bag. No payments: the order is sent as an Instagram message.
+// Collection viewer + order bag. No payments: the order goes out as a WhatsApp or Instagram message.
 
 const pieces = JSON.parse(document.getElementById('pieces-data').textContent);
 const byKey = new Map(pieces.map((p) => [p.key, p]));
 const { brand, whatsapp, currency } = document.body.dataset;
 const $ = (id) => document.getElementById(id);
-const pad = (n) => String(n).padStart(2, '0');
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const waLink = (text) => `https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+
 const rupees = (n) => `${currency}${n.toLocaleString('en-IN')}`;
 const money = (p) => (p.price ? `${p.from ? 'From ' : ''}${rupees(p.price)}` : '');
-// Adds up the pieces that have a price; `open` is true when the final figure can still move.
-function total() {
-  let sum = 0;
-  let open = false;
-  bag.forEach((item) => {
-    const p = byKey.get(item.key);
-    if (p.price) sum += p.price * item.qty;
-    if (!p.price || p.from) open = true;
-  });
-  return { sum, open };
-}
 
 /* ---------- Bag state (kept in this browser only) ---------- */
 const STORE = 'zinelogue-bag';
+const MAX = 20;
 let bag = [];
 try {
-  bag = JSON.parse(localStorage.getItem(STORE) || '[]').filter((i) => byKey.has(i.key));
+  bag = JSON.parse(localStorage.getItem(STORE) || '[]')
+    .filter((i) => i && byKey.has(i.key))
+    .map((i) => ({ key: i.key, qty: Math.max(1, Math.min(MAX, Number(i.qty) || 1)), note: String(i.note || '') }));
 } catch {
   bag = [];
 }
@@ -36,10 +31,20 @@ const save = () => {
 };
 const count = () => bag.reduce((n, i) => n + i.qty, 0);
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Adds up the pieces that have a price; `open` is true when the final figure can still move.
+function total() {
+  let sum = 0;
+  let open = false;
+  bag.forEach((item) => {
+    const p = byKey.get(item.key);
+    if (p.price) sum += p.price * item.qty;
+    if (!p.price || p.from) open = true;
+  });
+  return { sum, open };
+}
 
-// A little flower hops from where you tapped into the bag button.
-function flyToBag(from) {
+// The piece's photo shrinks and travels into the bag button.
+function flyToBag(from, piece) {
   const target = $('bag-open');
   const bump = () => {
     target.classList.remove('bump');
@@ -53,21 +58,19 @@ function flyToBag(from) {
   const y0 = a.top + a.height / 2;
   const dx = b.left + b.width / 2 - x0;
   const dy = b.top + b.height / 2 - y0;
-  const fly = document.createElement('div');
-  fly.className = 'fly';
-  fly.innerHTML = '<svg viewBox="0 0 100 100"><use href="#flower"></use></svg>';
+  const fly = el('div', { className: 'fly' });
+  fly.append(el('img', { src: piece.thumb, alt: '' }));
   document.body.append(fly);
-  const time = { duration: 750, fill: 'forwards' };
-  // sideways at a steady pace, upwards with a lift first: together they make an arc
+  const time = { duration: 700, fill: 'forwards' };
   fly.animate([{ transform: `translate(${x0}px, ${y0}px)` }, { transform: `translate(${x0 + dx}px, ${y0}px)` }], {
     ...time,
     easing: 'ease-in',
   });
   fly.firstChild.animate(
     [
-      { transform: 'translateY(0) scale(0.4) rotate(0deg)' },
-      { transform: `translateY(${Math.min(dy * 0.5, -60)}px) scale(1.3) rotate(160deg)`, offset: 0.45 },
-      { transform: `translateY(${dy}px) scale(0.5) rotate(320deg)` },
+      { transform: 'translateY(0) scale(1)', opacity: 1 },
+      { transform: `translateY(${Math.min(dy * 0.5, -40)}px) scale(0.8)`, opacity: 1, offset: 0.5 },
+      { transform: `translateY(${dy}px) scale(0.25)`, opacity: 0.4 },
     ],
     { ...time, easing: 'ease-out' },
   ).onfinish = () => {
@@ -79,22 +82,23 @@ function flyToBag(from) {
 function addToBag(key, qty = 1, note = '', from = null) {
   const item = bag.find((i) => i.key === key);
   if (item) {
-    item.qty = Math.min(20, item.qty + qty);
+    item.qty = Math.min(MAX, item.qty + qty);
     if (note) item.note = note;
   } else {
     bag.push({ key, qty, note });
   }
   save();
   renderBag();
-  flyToBag(from);
-  toast(`${byKey.get(key).title} added to your bag`);
+  flyToBag(from, byKey.get(key));
+  toast(byKey.get(key));
 }
 
 /* ---------- Toast ---------- */
 const toastEl = $('toast');
 let toastTimer;
-function toast(text) {
-  $('toast-text').textContent = text;
+function toast(p) {
+  $('toast-img').src = p.thumb;
+  $('toast-text').textContent = p.title;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
@@ -104,7 +108,7 @@ $('toast-view').addEventListener('click', () => {
   openBag();
 });
 
-/* ---------- Header ---------- */
+/* ---------- Header, reveal, drift ---------- */
 const header = document.querySelector('.header');
 const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true });
@@ -120,7 +124,7 @@ const io = new IntersectionObserver(
     }),
   { threshold: 0.12 },
 );
-document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+document.querySelectorAll('.reveal').forEach((node) => io.observe(node));
 
 // The three hero photos drift at slightly different speeds while you scroll.
 const drifters = [...document.querySelectorAll('[data-drift]')];
@@ -129,7 +133,7 @@ if (!calm && drifters.length) {
   const drift = () => {
     queued = false;
     if (scrollY > innerHeight * 1.5) return;
-    drifters.forEach((el) => (el.style.translate = `0 ${(scrollY * el.dataset.drift).toFixed(1)}px`));
+    drifters.forEach((node) => (node.style.translate = `0 ${(scrollY * node.dataset.drift).toFixed(1)}px`));
   };
   addEventListener(
     'scroll',
@@ -143,23 +147,24 @@ if (!calm && drifters.length) {
   );
 }
 
-/* ---------- Phone menu ---------- */
 $('menu-open').addEventListener('click', () => $('menu').showModal());
 
 /* ---------- Stepper helper ---------- */
 function stepper(value, onChange) {
-  const wrap = document.createElement('div');
-  wrap.className = 'stepper';
-  const minus = Object.assign(document.createElement('button'), { type: 'button', textContent: '−' });
-  const out = Object.assign(document.createElement('output'), { textContent: value });
-  const plus = Object.assign(document.createElement('button'), { type: 'button', textContent: '+' });
+  const wrap = el('div', { className: 'stepper' });
+  const minus = el('button', { type: 'button', textContent: '−' });
+  const out = el('output', { textContent: value });
+  const plus = el('button', { type: 'button', textContent: '+' });
   minus.setAttribute('aria-label', 'Decrease quantity');
   plus.setAttribute('aria-label', 'Increase quantity');
   const set = (v) => {
-    value = Math.max(1, Math.min(20, v));
+    value = Math.max(1, Math.min(MAX, v));
     out.textContent = value;
+    minus.disabled = value === 1;
+    plus.disabled = value === MAX;
     onChange(value);
   };
+  minus.disabled = value === 1;
   minus.addEventListener('click', () => set(value - 1));
   plus.addEventListener('click', () => set(value + 1));
   wrap.append(minus, out, plus);
@@ -168,120 +173,166 @@ function stepper(value, onChange) {
 
 /* ---------- Viewer ---------- */
 const viewer = $('viewer');
-let current = 0;
+const stage = viewer.querySelector('.viewer-stage');
+let piece = pieces[0];
+let shot = 0;
 let viewQty = 1;
 
-function showPiece(i) {
-  current = (i + pieces.length) % pieces.length;
-  const p = pieces[current];
+function showShot(i) {
+  shot = (i + piece.images.length) % piece.images.length;
+  const src = piece.images[shot].full;
   const img = $('v-img');
   img.classList.remove('ready');
-  img.src = p.full;
-  img.alt = p.title;
-  const shown = () => img.src.endsWith(p.full) && img.classList.add('ready');
+  img.src = src;
+  img.alt = `${piece.title}, photo ${shot + 1} of ${piece.images.length}`;
+  const shown = () => img.src.endsWith(src) && img.classList.add('ready');
   (img.decode ? img.decode() : Promise.resolve()).then(shown, shown);
-  $('v-cat').textContent = `${p.category} · N° ${pad(p.no)}`;
-  $('v-title').textContent = p.title;
-  $('v-price').textContent = money(p) || 'Price on request';
-  $('v-blurb').textContent = p.blurb;
-  $('v-count').textContent = `${pad(current + 1)} / ${pad(pieces.length)}`;
-  $('v-note').value = bag.find((b) => b.key === p.key)?.note || '';
-  $('v-ask').textContent = `Ask about ${p.title} on Instagram`;
+  [...$('v-strip').children].forEach((b, n) => b.setAttribute('aria-current', n === shot));
+}
+
+function showPiece(key) {
+  piece = byKey.get(key);
+  $('v-cat').textContent = piece.category;
+  $('v-title').textContent = piece.title;
+  $('v-price').textContent = money(piece) || 'Price on request';
+  $('v-blurb').textContent = piece.blurb;
+  $('v-note').value = bag.find((b) => b.key === piece.key)?.note || '';
+  const askWa = $('v-ask-wa');
+  if (askWa) askWa.href = waLink(`Hi ${brand}! I have a question about ${piece.title}.`);
+
+  const many = piece.images.length > 1;
+  stage.classList.toggle('single', !many);
+  $('v-strip').replaceChildren(
+    ...(many
+      ? piece.images.map((im, n) => {
+          const b = el('button', { type: 'button' });
+          b.setAttribute('aria-label', `Photo ${n + 1}`);
+          b.append(el('img', { src: im.thumb, alt: '' }));
+          b.addEventListener('click', () => showShot(n));
+          return b;
+        })
+      : []),
+  );
+  showShot(0);
 
   viewQty = 1;
   $('v-qty').replaceChildren(stepper(1, (v) => (viewQty = v)));
 
-  const more = pieces.filter((o) => o.folder === p.folder && o.key !== p.key).slice(0, 4);
+  const more = pieces.filter((o) => o.folder === piece.folder && o.key !== piece.key).slice(0, 4);
   $('v-more').hidden = more.length === 0;
-  $('v-more-cat').textContent = p.category;
+  $('v-more-cat').textContent = piece.category;
   $('v-thumbs').replaceChildren(
     ...more.map((o) => {
-      const b = document.createElement('button');
-      b.type = 'button';
+      const b = el('button', { type: 'button' });
       b.setAttribute('aria-label', `View ${o.title}`);
-      const t = Object.assign(document.createElement('img'), { src: o.thumb, alt: '', loading: 'lazy' });
-      b.append(t);
-      b.addEventListener('click', () => showPiece(pieces.indexOf(o)));
+      b.append(el('img', { src: o.thumb, alt: '', loading: 'lazy' }));
+      b.addEventListener('click', () => showPiece(o.key));
       return b;
     }),
   );
   viewer.querySelector('.viewer-panel').scrollTop = 0;
+  viewer.scrollTop = 0;
 }
 
-document.querySelectorAll('[data-open]').forEach((el) =>
-  el.addEventListener('click', () => {
-    showPiece(pieces.findIndex((p) => p.key === el.dataset.open));
+document.querySelectorAll('[data-open]').forEach((node) =>
+  node.addEventListener('click', () => {
+    showPiece(node.dataset.open);
     viewer.showModal();
   }),
 );
-$('v-prev').addEventListener('click', () => showPiece(current - 1));
-$('v-next').addEventListener('click', () => showPiece(current + 1));
+$('v-prev').addEventListener('click', () => showShot(shot - 1));
+$('v-next').addEventListener('click', () => showShot(shot + 1));
 viewer.addEventListener('keydown', (e) => {
-  if (e.target.matches('input, textarea')) return;
-  if (e.key === 'ArrowLeft') showPiece(current - 1);
-  if (e.key === 'ArrowRight') showPiece(current + 1);
+  if (e.target.matches('input, textarea') || piece.images.length < 2) return;
+  if (e.key === 'ArrowLeft') showShot(shot - 1);
+  if (e.key === 'ArrowRight') showShot(shot + 1);
 });
-// Swipe the photo sideways on a phone
+
+// Swipe between photos on a phone
 let swipeX = null;
-const stage = viewer.querySelector('.viewer-stage');
 stage.addEventListener('touchstart', (e) => (swipeX = e.touches[0].clientX), { passive: true });
 stage.addEventListener(
   'touchend',
   (e) => {
-    if (swipeX === null) return;
+    if (swipeX === null || piece.images.length < 2) return;
     const dx = e.changedTouches[0].clientX - swipeX;
     swipeX = null;
-    if (Math.abs(dx) > 48) showPiece(current + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 48) showShot(shot + (dx < 0 ? 1 : -1));
   },
   { passive: true },
 );
+
 $('v-add').addEventListener('click', () => {
   const from = $('v-add').getBoundingClientRect();
   viewer.close();
-  addToBag(pieces[current].key, viewQty, $('v-note').value.trim(), { getBoundingClientRect: () => from });
+  addToBag(piece.key, viewQty, $('v-note').value.trim(), { getBoundingClientRect: () => from });
 });
 
 /* Quick add from the grid */
-document.querySelectorAll('[data-add]').forEach((el) => el.addEventListener('click', () => addToBag(el.dataset.add, 1, '', el)));
+document
+  .querySelectorAll('[data-add]')
+  .forEach((node) => node.addEventListener('click', () => addToBag(node.dataset.add, 1, '', node)));
 
 /* ---------- Bag drawer ---------- */
 const bagEl = $('bag');
+function showForm() {
+  $('bag-sent').hidden = true;
+  $('bag-items').hidden = false;
+  renderBag();
+}
 function openBag() {
   if (viewer.open) viewer.close();
-  $('bag-sent').hidden = true;
-  renderBag();
+  showForm();
   bagEl.showModal();
 }
 $('bag-open').addEventListener('click', openBag);
-document.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => el.closest('dialog').close()));
+document
+  .querySelectorAll('[data-close]')
+  .forEach((node) => node.addEventListener('click', () => node.closest('dialog').close()));
 [viewer, bagEl, $('menu')].forEach((d) => d.addEventListener('click', (e) => e.target === d && d.close()));
+
+function renderTotal() {
+  const { sum, open } = total();
+  $('bag-count').textContent = count();
+  $('bag-total').hidden = !bag.length || !sum;
+  $('bag-total-value').textContent = `${open ? 'From ' : ''}${rupees(sum)}`;
+  $('bag-total-note').textContent = open
+    ? 'Some pieces are priced to your request. The final price is confirmed in the chat.'
+    : 'Delivery is extra. The final price is confirmed in the chat.';
+}
 
 function renderBag() {
   const n = count();
-  $('bag-count').textContent = n;
   $('bag-count').hidden = n === 0;
   $('bag-open').setAttribute('aria-label', n ? `Open bag, ${n} item${n > 1 ? 's' : ''}` : 'Open bag');
   $('bag-empty').hidden = n > 0;
   $('bag-form').hidden = n === 0;
   renderTotal();
 
-  document.querySelectorAll('[data-add]').forEach((el) => {
-    const inBag = bag.some((i) => i.key === el.dataset.add);
-    el.classList.toggle('in-bag', inBag);
+  document.querySelectorAll('[data-add]').forEach((node) => {
+    const inBag = bag.some((i) => i.key === node.dataset.add);
+    node.classList.toggle('in-bag', inBag);
+    const title = byKey.get(node.dataset.add).title;
+    node.setAttribute('aria-label', inBag ? `Add another ${title} to bag` : `Add ${title} to bag`);
   });
 
   $('bag-items').replaceChildren(
     ...bag.map((item) => {
       const p = byKey.get(item.key);
-      const li = document.createElement('li');
-      const img = Object.assign(document.createElement('img'), { src: p.thumb, alt: '' });
-      const body = document.createElement('div');
-      const name = Object.assign(document.createElement('h3'), { textContent: p.title });
-      const cat = Object.assign(document.createElement('p'), {
-        className: 'eyebrow',
-        textContent: [p.category, money(p)].filter(Boolean).join(' · '),
+      const li = el('li');
+      const img = el('img', { src: p.thumb, alt: '' });
+      const body = el('div');
+      const top = el('div', { className: 'bag-line' });
+      const name = el('h3', { textContent: p.title });
+      const line = el('b');
+      const setLine = () => (line.textContent = p.price ? `${p.from ? 'From ' : ''}${rupees(p.price * item.qty)}` : 'On request');
+      setLine();
+      top.append(name, line);
+      const cat = el('p', {
+        className: 'bag-sub',
+        textContent: [p.category, p.price && item.qty > 1 ? `${money(p)} each` : ''].filter(Boolean).join(' · '),
       });
-      const note = Object.assign(document.createElement('input'), {
+      const note = el('input', {
         type: 'text',
         value: item.note || '',
         placeholder: 'Colours, name or initial',
@@ -292,13 +343,8 @@ function renderBag() {
         item.note = note.value.trim();
         save();
       });
-      const row = document.createElement('div');
-      row.className = 'bag-row';
-      const remove = Object.assign(document.createElement('button'), {
-        type: 'button',
-        className: 'text-link',
-        textContent: 'Remove',
-      });
+      const row = el('div', { className: 'bag-row' });
+      const remove = el('button', { type: 'button', className: 'text-link', textContent: 'Remove' });
       remove.setAttribute('aria-label', `Remove ${p.title}`);
       remove.addEventListener('click', () => {
         bag = bag.filter((i) => i !== item);
@@ -309,25 +355,17 @@ function renderBag() {
         stepper(item.qty, (v) => {
           item.qty = v;
           save();
-          $('bag-count').textContent = count();
+          setLine();
+          cat.textContent = [p.category, p.price && v > 1 ? `${money(p)} each` : ''].filter(Boolean).join(' · ');
           renderTotal();
         }),
         remove,
       );
-      body.append(cat, name, note, row);
+      body.append(top, cat, note, row);
       li.append(img, body);
       return li;
     }),
   );
-}
-
-function renderTotal() {
-  const { sum, open } = total();
-  $('bag-total').hidden = !bag.length || !sum;
-  $('bag-total-value').textContent = `${open ? 'From ' : ''}${rupees(sum)}`;
-  $('bag-total-note').textContent = open
-    ? 'Some pieces are priced to your request. The final price is confirmed in the chat.'
-    : 'The final price and delivery are confirmed in the chat.';
 }
 
 function orderText() {
@@ -356,51 +394,79 @@ function orderText() {
 async function copyOrder() {
   const text = orderText();
   $('bag-preview').value = text;
-  let ok = false;
   try {
     await navigator.clipboard.writeText(text);
-    ok = true;
+    return true;
   } catch {
-    ok = false;
+    return false;
   }
-  $('bag-sent-title').textContent = ok ? 'Order copied' : 'Copy your order';
-  $('bag-sent-text').textContent = ok
-    ? 'Instagram is opening in a new tab. Paste the order into the chat and press send.'
-    : 'Select the text below and copy it, then paste it into the Instagram chat.';
-  return ok;
 }
 
-// The link opens the Instagram chat itself; we copy the order at the same moment.
-$('bag-send').addEventListener('click', (e) => {
-  if (!bag.length) return e.preventDefault();
-  copyOrder();
+// An order needs something in the bag and a name. Returns false (and says why) when it is not ready.
+const nameField = $('o-name');
+const today = new Date();
+$('o-date').min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+function ready() {
+  if (!bag.length) return false;
+  const ok = nameField.value.trim().length > 0;
+  nameField.setAttribute('aria-invalid', !ok);
+  $('o-name-error').hidden = ok;
+  if (!ok) nameField.focus();
+  return ok;
+}
+nameField.addEventListener('input', () => {
+  if (nameField.value.trim()) {
+    nameField.removeAttribute('aria-invalid');
+    $('o-name-error').hidden = true;
+  }
+});
+
+function showSent(title, text) {
+  $('bag-sent-title').textContent = title;
+  $('bag-sent-text').textContent = text;
+  $('bag-preview').value = orderText();
   $('bag-form').hidden = true;
   $('bag-items').hidden = true;
+  $('bag-total').hidden = true;
   $('bag-sent').hidden = false;
-});
-$('bag-copy').addEventListener('click', async () => {
+  bagEl.querySelector('.bag-body').scrollTop = 0;
+}
+
+// Instagram cannot receive a ready-typed message, so the order is copied as the chat opens.
+$('bag-send').addEventListener('click', async (e) => {
+  if (!ready()) return e.preventDefault();
   const ok = await copyOrder();
-  if (ok) toast('Order copied');
-  else $('bag-preview').select();
-});
-$('bag-back').addEventListener('click', () => {
-  $('bag-sent').hidden = true;
-  $('bag-items').hidden = false;
-  renderBag();
-});
-$('bag-clear').addEventListener('click', () => {
-  bag = [];
-  save();
-  $('bag-sent').hidden = true;
-  $('bag-items').hidden = false;
-  renderBag();
+  showSent(
+    ok ? 'Order copied' : 'Copy your order',
+    ok
+      ? 'Instagram is opening in a new tab. Paste the order into the chat and press send.'
+      : 'Copy the message below, then paste it into the Instagram chat and press send.',
+  );
 });
 const wa = $('bag-wa');
 if (wa) {
   wa.addEventListener('click', (e) => {
-    if (!bag.length) return e.preventDefault();
-    wa.href = `https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(orderText())}`;
+    if (!ready()) return e.preventDefault();
+    wa.href = waLink(orderText());
+    showSent(
+      'Almost done',
+      'WhatsApp is opening with your order typed out. Press send there to place it. We reply with the final price and delivery.',
+    );
   });
 }
+$('bag-copy').addEventListener('click', async () => {
+  if (await copyOrder()) {
+    $('bag-copy').textContent = 'Copied';
+    setTimeout(() => ($('bag-copy').textContent = 'Copy message'), 2000);
+  } else {
+    $('bag-preview').select();
+  }
+});
+$('bag-back').addEventListener('click', showForm);
+$('bag-clear').addEventListener('click', () => {
+  bag = [];
+  save();
+  showForm();
+});
 
 renderBag();

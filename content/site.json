@@ -12,7 +12,6 @@
     "titleStart": "Flowers that never stop",
     "titleScript": "smiling",
     "text": "Bouquets, keychains and festive décor, twisted petal by petal from soft chenille stems. They never need water and they never wilt.",
-    "note": "yes, it's all pipe cleaners!",
     "photos": [
       "bouquets/01-colourful-bliss",
       "diyas/01-lavender-tealight-pair",
@@ -26,6 +25,18 @@
     "Gift-wrapped by hand",
     "No watering needed"
   ],
+  "trending": {
+    "eyebrow": "Trending now",
+    "title": "The ones everyone asks for",
+    "text": "Our most requested pieces at the moment. Each one can be made in your colours.",
+    "pieces": [
+      "bouquets/01-colourful-bliss",
+      "diyas/01-lavender-tealight-pair",
+      "keychains/01-daisy-keychains",
+      "torans/01-shubh-labh-set",
+      "bouquets/04-pink-lilies-and-tulips"
+    ]
+  },
   "categories": [
     {
       "folder": "bouquets",
@@ -55,7 +66,7 @@
   ],
   "about": {
     "title": "Born to be an artist",
-    "sign": "with love, Zinal",
+    "sign": "With love, Zinal",
     "paragraphs": [
       "Hi, I'm Zinal. Zinelogue started as a hobby I picked up for fun, and it has since turned into my business.",
       "I make every piece by hand, one stem at a time, in the colours you ask for, so no two bouquets come out exactly the same."
@@ -77,7 +88,7 @@
   ],
   "order": {
     "title": "How to order",
-    "note": "No payment on the site. We sort out price and delivery in the chat.",
+    "note": "There is no payment on the site. Price and delivery are agreed in the chat before anything is made.",
     "steps": [
       {
         "title": "Fill your bag",
@@ -93,5 +104,35 @@
       }
     ]
   },
-  "closing": "Your initial deserves to be this cute"
+  "closing": "Your initial deserves to be this cute",
+  "faq": [
+    {
+      "q": "How do I pay?",
+      "a": "There is no payment on the website. After you send your order, we confirm the price in the chat and tell you how to pay."
+    },
+    {
+      "q": "Can I choose my own colours and flowers?",
+      "a": "Yes. Every piece is made to order, so add the colours, flowers, name or initial you want when you put it in your bag."
+    },
+    {
+      "q": "How long does an order take?",
+      "a": "It depends on the piece and on how many orders are ahead of yours. Add the date you need it by, and we will tell you in the chat whether we can make it in time."
+    },
+    {
+      "q": "Do you deliver?",
+      "a": "Delivery and its cost depend on where you are. Both are confirmed in the chat before you pay."
+    },
+    {
+      "q": "How do I look after it?",
+      "a": "Keep it dry and out of harsh sunlight, and dust it gently now and then. It needs no water and holds its shape and colour."
+    },
+    {
+      "q": "Can I order something that isn't shown here?",
+      "a": "Yes. Send us a photo or describe the idea, and we will tell you whether we can make it."
+    }
+  ],
+  "support": {
+    "title": "Questions before you order?",
+    "text": "Ask about colours, sizes, dates or a custom idea. Zinal replies to every message herself."
+  }
 }

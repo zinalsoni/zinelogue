@@ -3,6 +3,9 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -11,9 +14,11 @@
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.3.0",
-    "@fontsource/gaegu": "^5.3.0",
     "@fontsource/great-vibes": "^5.3.0",
     "astro": "^7.4.14",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.41.0"
   }
 }
