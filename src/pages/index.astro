@@ -187,7 +187,7 @@ const title = `${site.brand} | ${site.tagline}`;
             <p class="eyebrow">The collection</p>
             <h2>Made by hand, <em>one stem at a time</em></h2>
             <div class="ornament" aria-hidden="true"><svg class="squig"><use href="#squiggle"></use></svg><svg class="bud"><use href="#flower"></use></svg><svg class="squig"><use href="#squiggle"></use></svg></div>
-            <p>Tap a piece to see it up close. Add what you like to your bag and send the whole order on Instagram.</p>
+            <p>Tap a piece to see it up close. Add what you like to your bag and send the whole order in one message.</p>
           </div>
           <nav class="index" aria-label="Collections">
             {chapters.map((c) => <a href={`#c-${c.folder}`}>{c.title}<sup>{pad(c.list.length)}</sup></a>)}
@@ -333,7 +333,7 @@ const title = `${site.brand} | ${site.tagline}`;
         <ul class="viewer-facts">
           <li><svg aria-hidden="true"><use href="#flower"></use></svg>Handmade to order</li>
           <li><svg aria-hidden="true"><use href="#flower"></use></svg>Made in the colours you choose</li>
-          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Price and delivery confirmed on Instagram</li>
+          <li><svg aria-hidden="true"><use href="#flower"></use></svg>Price and delivery confirmed in the chat</li>
         </ul>
         <label class="field">
           Colours, name or initial (optional)
@@ -370,16 +370,20 @@ const title = `${site.brand} | ${site.tagline}`;
           <label class="field">Needed by (optional)<input type="date" id="o-date" /></label>
           <label class="field">Occasion or anything else (optional)<textarea id="o-note" maxlength="300"></textarea></label>
           <p class="bag-how">
-            There is no online payment. Your order is copied as a message for you to paste into the {site.brand} Instagram chat, where price and delivery are confirmed.
+            {
+              site.whatsapp
+                ? `There is no online payment. Your order opens as a ready-typed WhatsApp message to ${site.brand}. Press send, and price and delivery are confirmed in the chat.`
+                : `There is no online payment. Your order is copied as a message for you to paste into the ${site.brand} Instagram chat, where price and delivery are confirmed.`
+            }
           </p>
-          <a class="btn btn-solid" id="bag-send" href={dm} target="_blank" rel="noopener">
-            <svg aria-hidden="true"><use href="#ig"></use></svg>Copy order and open Instagram
-          </a>
           {
             site.whatsapp && (
-              <a class="btn btn-ghost" id="bag-wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
+              <a class="btn btn-solid" id="bag-wa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a>
             )
           }
+          <a class:list={['btn', site.whatsapp ? 'btn-ghost' : 'btn-solid']} id="bag-send" href={dm} target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#ig"></use></svg>{site.whatsapp ? 'Or copy it for Instagram' : 'Copy order and open Instagram'}
+          </a>
         </form>
 
         <div class="bag-sent" id="bag-sent" hidden>
