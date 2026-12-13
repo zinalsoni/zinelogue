@@ -12,7 +12,7 @@ There is no database, no login and no payment system. The site is built from two
 You need [Node.js](https://nodejs.org) version 22.23.4 or newer (24 is what the site was built with) and Git.
 
 ```bash
-git clone https://github.com/dssoni/zinelogue.git
+git clone https://github.com/zinalsoni/zinelogue.git
 ```
 
 ```bash
