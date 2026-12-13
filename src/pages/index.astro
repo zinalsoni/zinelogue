@@ -49,6 +49,7 @@ const data = photos.map(({ key, folder, title, category, blurb, no, price, from,
 const trending = (site.trending?.pieces ?? []).map((k) => photos.find((p) => p.key === k)).filter(Boolean).slice(0, 5);
 const ticker = [...site.ticker, ...site.ticker, ...site.ticker, ...site.ticker];
 const title = `${site.brand} | ${site.tagline}`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <!doctype html>
@@ -61,10 +62,10 @@ const title = `${site.brand} | ${site.tagline}`;
     <meta name="theme-color" content="#fff6f8" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={site.description} />
-    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image" content={new URL(`${base}og.jpg`, Astro.site ?? Astro.url).href} />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}favicon.png`} />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
